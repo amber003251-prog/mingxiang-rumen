@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>样板：月令与旺衰</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#1f1b1a;--soft:#655c59;--line:#d9d2cf;--rt:#a8231a;--tint:#f6f3f1;--on:#a8231a;--ont:#fff;--l1:#7d2a22;--l2:#b9695f;--l3:#dcb3ac;--l4:#efdcd8;--l5:#faf5f4}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#171312;--ink:#efe7e4;--soft:#b5a8a4;--line:#443a37;--rt:#ff9a8c;--tint:#231d1b;--l1:#e08a7d;--l2:#a85a4f;--l3:#713d36;--l4:#46302c;--l5:#271f1d}}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%;scroll-behavior:auto}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.85 "Songti SC","Noto Serif SC",STSong,"Source Han Serif SC",serif}
+.w{max-width:720px;margin:auto;padding:0 18px}
+.bar{font:14px/1.6 "PingFang SC","Noto Sans SC",sans-serif;background:var(--on);color:#fff;padding:10px 0}.bar a{color:#fff}
+h1{font-size:29px;line-height:1.35;margin:34px 0 8px}h2{font-size:22px;line-height:1.4;margin:44px 0 12px;padding-top:14px;border-top:2px solid var(--ink)}h3{font-size:18px;margin:26px 0 6px}
+p{margin:0 0 14px;text-align:justify}.sub{color:var(--soft);font-size:15px;margin:0 0 20px}
+.abs{border-left:3px solid var(--rt);padding:2px 0 2px 16px;margin:0 0 22px}.abs p{margin:0}
+blockquote{margin:0 0 6px;padding:12px 16px;background:var(--tint)}blockquote p{margin:0}.bai{font-size:16px;color:var(--soft);padding:0 16px;margin-bottom:22px}
+.c{border:0;background:none;color:var(--rt);font:600 13px/1 "PingFang SC",sans-serif;padding:8px 3px;margin:-8px 0;vertical-align:6px;cursor:pointer}
+.k{display:inline-block;font:12px/1.5 "PingFang SC","Noto Sans SC",sans-serif;border:1px solid var(--soft);color:var(--soft);padding:0 5px;margin-right:6px;vertical-align:2px;white-space:nowrap}
+figure{margin:22px 0 26px}figcaption{font:14px/1.65 "PingFang SC","Noto Sans SC",sans-serif;color:var(--soft);margin-top:10px}figcaption b{color:var(--ink)}
+svg{width:100%;max-width:440px;display:block;margin:auto}svg text{font-family:"Songti SC","Noto Serif SC",serif}
+.sel{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;font:15px/1.4 "PingFang SC","Noto Sans SC",sans-serif}.sel span{width:100%;color:var(--soft);font-size:14px}
+.sel button{min-width:44px;min-height:44px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer}.sel [aria-pressed=true]{background:var(--on);border-color:var(--on);color:var(--ont)}
+.out{border:1px solid var(--line);padding:12px 16px;margin-top:12px}.out p{margin:0;text-align:left}
+table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.6;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}th,td{padding:9px 6px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}th{font-weight:700;border-bottom:1px solid var(--ink)}tr:last-child td{border-bottom:0}
+.m td,.m th{text-align:center}.m .s1{background:var(--l1);color:var(--bg)}.m .s2{background:var(--l2);color:#fff}.m .s3{background:var(--l3)}.m .s4{background:var(--l4)}.m .s5{background:var(--l5)}.m .on{outline:3px solid var(--ink);outline-offset:-3px;font-weight:700}
+ol.st{padding-left:1.4em}ol.st li{margin-bottom:12px}
+.bz{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;border:1px solid var(--line);margin:0 0 18px}.bz div{padding:8px 0;border-right:1px solid var(--line);font-size:26px;line-height:1.4}.bz div:last-child{border:0}.bz small{display:block;font:13px "PingFang SC",sans-serif;color:var(--soft)}.bz u{text-decoration-color:var(--rt);text-underline-offset:5px}
+.ref{font-size:15px;line-height:1.7;padding-left:1.7em}.ref li{margin-bottom:12px;overflow-wrap:anywhere}.ref a,.pp a{color:var(--rt)}.ref em,.pp em{font:12px/1.5 "PingFang SC",sans-serif;color:var(--soft);display:block}
+.pp{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--bg);border-top:3px solid var(--rt);max-height:72vh;overflow:auto;padding:18px 0 calc(18px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px #0004}.pp p{text-align:left;margin-bottom:10px}.pp button.x{min-height:44px;padding:0 20px;border:1px solid var(--ink);background:none;color:var(--ink);font:16px "PingFang SC",sans-serif}
+[hidden]{display:none!important}:focus-visible{outline:2px solid var(--rt);outline-offset:2px}
+.note{font:14px/1.75 "PingFang SC","Noto Sans SC",sans-serif;color:var(--soft)}.note p{text-align:left}
+@media(max-width:560px){.rs thead{display:none}.rs tr,.rs td{display:block}.rs tr{border-bottom:1px solid var(--line);padding:8px 0}.rs tr:last-child{border:0}.rs td{border:0;padding:3px 0}.rs td:first-child{font-weight:700}.rs td:last-child::before{content:"局限：";font-weight:700}}
+footer{margin:46px 0 0;border-top:1px solid var(--line);padding:18px 0 60px}
+</style></head><body>
+<div class="bar"><div class="w">新风格样板，仅供审阅。现有网页没有改动。<a href="../">返回命相入门</a></div></div>
+<main class="w">
+<h1>月令与日主旺衰</h1><p class="sub">子平八字基础 · 第四节</p>
+<div class="abs"><p><b>提要：</b>月令指出生月份的地支，是判断日主强弱的首要依据，但不是唯一依据。本节说明旺、相、休、囚、死的含义，列出原典依据和各家分歧，并以一张命盘示范分析步骤，最后说明现有的实证研究。</p></div>
+
+<h2>一、定义</h2>
+<p><b>月令</b>，又称提纲，指月柱的地支，表示出生时所处的节令。《继善篇》称“欲知贵贱，先观月令乃提纲”<button class="c" data-r="1">[1]</button>。月柱以节气为界，不以农历初一为界。</p>
+<p><b>旺、相、休、囚、死</b>，是五行在某一季节中的五个力量等级。以当令的五行为基准，其推求规则如下：</p>
+<table><thead><tr><th>等级</th><th>与当令五行的关系</th><th>以春季木当令为例</th></tr></thead><tbody><tr><td>旺</td><td>与当令者相同</td><td>木</td></tr><tr><td>相</td><td>当令者所生</td><td>火</td></tr><tr><td>休</td><td>生当令者</td><td>水</td></tr><tr><td>囚</td><td>克当令者</td><td>金</td></tr><tr><td>死</td><td>当令者所克</td><td>土</td></tr></tbody></table>
+<p style="margin-top:14px">“死”是等级名称，与生死无关。</p>
+
+<figure><div class="sel" id="gs"><span>选择日主</span></div><div class="sel" id="zs"><span>选择月令</span></div><svg id="ring" viewBox="0 0 440 440" role="img"></svg><div class="out" aria-live="polite"><p id="say"></p></div>
+<figcaption><b>图 1　十二月令与当令五行。</b>外圈为月支，内圈为当令五行，中央为所选日主的等级。示意图，非古籍原图。辰、未、戌、丑四个月按土当令绘制，不同做法见第三部分。</figcaption></figure>
+<figure><table class="m" id="mx"></table><figcaption><b>表 1　四时五行旺相休囚死。</b>据《三命通会》卷二整理<button class="c" data-r="2">[2]</button>。颜色越深，力量越强。</figcaption></figure>
+
+<h2>二、原典依据</h2>
+<p>这一理论早于八字术。西汉《淮南子》已有相同的排列，用词是“壮、老、生、囚、死”：</p>
+<blockquote><p>木壮，水老，火生，金囚，土死。<button class="c" data-r="3">[3]</button></p></blockquote><p class="bai">木当令时：木壮盛，水衰退，火初生，金受制，土力量最弱。</p>
+<p>隋代《五行大义》改用“王、相、休、囚、死”<button class="c" data-r="4">[4]</button>，与后世一致。明代《三命通会》进一步说明了理由：</p>
+<blockquote><p>盛德乘时曰旺。如春木旺，旺则生火，火乃木之子，子乘父业，故火相。木用水生，生我者父母，今子嗣得时，登高明显赫之地，而生我者当知退矣，故水休。<button class="c" data-r="2">[2]</button></p></blockquote><p class="bai">当令而力量充足，称为旺。春季木旺，木生火，火承接木的力量，故为相；水生木，木既已当令，水随之退居其后，故为休。</p>
+<p>同一篇又提醒，等级高低不等于吉凶：</p>
+<blockquote><p>凡推造化，见生旺者未必便作吉论，见休囚死绝未必便作凶言。<button class="c" data-r="5">[5]</button></p></blockquote><p class="bai">推算命造时，见到生旺不一定判断为吉，见到休囚死绝也不一定判断为凶。</p>
+
+<h2>三、各家分歧</h2>
+<h3>（一）月令的分量</h3>
+<p><span class="k">原典</span>《子平真诠》以月令为取用的根本：“八字用神，专求月令”<button class="c" data-r="6">[6]</button>。这里的“用神”指由月令确定的十神，与现代常说的“命盘最需要的五行”含义不同。</p>
+<p><span class="k">原典</span>同书另有一篇限定这一原则，认为失令的日主只要有根，也不为弱：“得时俱为旺论，失时便作衰看，虽是至理，亦死法也”<button class="c" data-r="7">[7]</button>。《滴天髓》任铁樵注也有几乎相同的文字<button class="c" data-r="8">[8]</button>。</p>
+<h3>（二）土在何时当令</h3>
+<table><thead><tr><th>做法</th><th>依据</th></tr></thead><tbody>
+<tr><td>只以六月为土旺</td><td><span class="k">原典</span>《五行大义》“六月则土王”<button class="c" data-r="4">[4]</button>；《三命通会》论旺相一篇同此<button class="c" data-r="2">[2]</button></td></tr>
+<tr><td>四季各有十八日归土</td><td><span class="k">原典</span>《三命通会》引醉醒子说<button class="c" data-r="9">[9]</button></td></tr>
+<tr><td>辰、未、戌、丑四个月整月作土</td><td><span class="k">通行</span>现代入门书常见的简化做法，未查到最早出处。本工具采用这一种。</td></tr></tbody></table>
+<h3>（三）月内各日由谁当令</h3>
+<p>一个月支含有一至三个天干，古书认为它们在月内依次当令，称为<b>人元司令</b>。各书所记日数不同，同一部《三命通会》中就有两种。以寅月为例：</p>
+<table><thead><tr><th>出处</th><th>先</th><th>中</th><th>后</th></tr></thead><tbody><tr><td>《三命通会》其一<button class="c" data-r="10">[10]</button></td><td>土 5 日</td><td>丙 5 日</td><td>甲 20 日</td></tr><tr><td>《三命通会》其二<button class="c" data-r="11">[11]</button></td><td>己 7 日</td><td>丙 5 日</td><td>甲 18 日</td></tr><tr><td>《滴天髓》原注<button class="c" data-r="12">[12]</button></td><td>戊 7 日</td><td>丙 7 日</td><td>甲，其余</td></tr></tbody></table>
+<p style="margin-top:14px">日数没有统一标准，因此依据具体日数作出的结论，可靠性较低。</p>
+
+<h2>四、示例分析</h2>
+<p>命造：女，1993 年 12 月 20 日 20 时，北京。教学示例，不对应真实人物。</p>
+<div class="bz"><div><small>年</small>癸<br>酉</div><div><small>月</small>甲<br><u>子</u></div><div><small>日</small><u>乙</u><br>亥</div><div><small>时</small>丙<br>戌</div></div>
+<ol class="st">
+<li><b>确定日主与月令。</b>日主乙木，月令子水。出生在大雪之后约 13 日，属子月。</li>
+<li><b>确定等级。</b><span class="k">原典</span>“冬水旺，水生木则木相”<button class="c" data-r="2">[2]</button>，乙木为<b>相</b>，得月令生助。</li>
+<li><b>核对日主之根。</b><span class="k">原典</span>《子平真诠》以“通根”重于天干比肩，称“干多不如根重”<button class="c" data-r="7">[7]</button>。日支亥藏甲木，日主有根。</li>
+<li><b>计算比例。</b><span class="k">本工具</span>生扶日主的水、木约占 62%，其中水约占 46%。比例是本工具的算法，古籍没有这种计算。</li>
+<li><b>结论。</b>日主偏强。生扶之力主要来自冬季寒水，因此还应结合寒暖讨论取用，不宜只看强弱。</li>
+</ol>
+<p><b>存疑之处：</b>若以专取月令为主，此盘先论子中癸水，为偏印；若以寒暖为主，则先论时干丙火。两种次序各有依据，本节不作取舍。</p>
+
+<h2>五、实证研究</h2>
+<p>以上说明的是传统理论的内容，不表示它已经得到验证。目前检索到的研究如下：</p>
+<table class="rs"><thead><tr><th>研究</th><th>方法与结果</th><th>局限</th></tr></thead><tbody>
+<tr><td>whitesm2000，未注明年份<button class="c" data-r="13">[13]</button></td><td>用公开人物资料 88,351 人，检验 129 条传统规则，校正后没有一条达到显著水平。</td><td>作者自行公开的手稿，未见同行评审；没有出生时辰，只检验年、月、日三柱。</td></tr>
+<tr><td>Mocan 与 Yu，2020<button class="c" data-r="14">[14]</button></td><td>中国龙年出生者学业成绩较高；计入父母期望后，这一差异消失。</td><td>研究对象是生肖，不是八字。它说明信念可以通过父母的投入影响结果。</td></tr>
+<tr><td>Carlson，1985<button class="c" data-r="15">[15]</button></td><td>双盲检验西方占星，占星师未能可靠地把星盘与性格测验结果配对。</td><td>研究对象是西方占星。后来有学者重新分析数据，对结论提出异议<button class="c" data-r="16">[16]</button>。</td></tr></tbody></table>
+<p style="margin-top:14px">本次检索没有找到经过同行评审、能够证明八字具有预测能力的研究。检索范围有限，不排除遗漏。</p>
+<p>清代四库馆臣评论《三命通会》时，已有保留意见：“言命学者，但当得其大意而变通之可矣”<button class="c" data-r="17">[17]</button>。</p>
+
+<h2>参考文献</h2><ol class="ref" id="refs"></ol>
+<div class="note"><p><b>标记说明。</b>原典：见于古籍原文。通行：现代常见说法，未查到明确的古籍出处。本工具：本工具自行规定的算法。</p><p><b>核对状态。</b>“已核对”表示已在所列电子文本中看到该句；“据摘要或转述”表示没有读到全文。引文改为简体，并加现代标点。电子文本可能有录入错误，学术引用请核对影印本。</p></div>
+<footer class="note"><p>八字属于传统文化，没有科学证据证明可以预测人生。健康、婚姻和财务方面的决定，请勿以此为依据。</p></footer>
+</main>
+<div class="pp" id="pp" role="dialog" aria-label="出处" hidden><div class="w" id="ppi"></div></div>
+<script>
+const SK='《三命通会》，明万民英撰',V4='文渊阁《四库全书》本，Kanripo 电子文本 KR3g0042',U2='https://raw.githubusercontent.com/kanripo/KR3g0042/master/KR3g0042_002.txt';
+const ZPV='《子平真诠》，清沈孝瞻撰',ZPU='https://github.com/china-testing/bazi/blob/master/books/zipingzhenquan.md',DT='《滴天髓阐微》，清任铁樵注',DU='https://github.com/samwang0723/ziwei-chart',OK='已核对';
+const REF=[
+{b:SK,ch:'卷十一《继善篇》，叶 95a',q:'欲知贵贱，先观月令乃提纲；次断吉凶，专用日干为主本。',p:'要了解贵贱，先看作为提纲的月令；再判断吉凶，以日干为主。',v:V4,u:'https://raw.githubusercontent.com/kanripo/KR3g0042/master/KR3g0042_011.txt',s:OK},
+{b:SK,ch:'卷二《论五行旺相休囚死并寄生十二宫》，叶 54b 至 55a',q:'盛德乘时曰旺，如春木旺……故火相……故水休……故金囚……所以春木克土则死。夏火旺，火生土则土相，木生火则木休，水克火则水囚，火克金则金死。六月土旺……秋金旺……冬水旺，水生木则木相，金生水则金休，土克水则土囚，水克火则火死。',p:'依次列出春、夏、六月、秋、冬各季中五行的等级。',v:V4+'。原文夏季作“水因”，据上下文应为“水囚”',u:U2,s:OK},
+{b:'《淮南鸿烈解》（《淮南子》），西汉刘安等撰，东汉高诱注',ch:'卷四《墬形训》，叶 11a',q:'木壮，水老，火生，金囚，土死；火壮，木老，土生，水囚，金死；土壮，火老，金生，木囚，水死；金壮，土老，水生，火囚，木死；水壮，金老，木生，土囚，火死。',p:'五行轮流当令时，其余四行各自所处的状态。',v:'文渊阁《四库全书》本，Kanripo 电子文本 KR3j0010',u:'https://raw.githubusercontent.com/kanripo/KR3j0010/master/KR3j0010_004.txt',s:OK},
+{b:'《五行大义》，隋萧吉撰',ch:'卷二《论相生》之“论四时休王”',q:'春则木王，火相，水休，金囚，土死……六月则土王，金相，火休，木囚，水死。',p:'与《三命通会》的排列相同，也只以六月为土旺。“王”即“旺”。',v:'维基文库，页面未注明底本，并提示文字校对不足',u:'https://zh.wikisource.org/wiki/%E4%BA%94%E8%A1%8C%E5%A4%A7%E7%BE%A9/2',s:'经网页读取工具核对'},
+{b:SK,ch:'卷二《论五行旺相休囚死并寄生十二宫》，叶 56b',q:'凡推造化，见生旺者未必便作吉论，见休囚死绝未必便作凶言。如生旺太过，宜乎制伏；死绝不及，宜乎生扶。',p:'生旺过度时应加以制约，力量不足时应加以扶助。',v:V4,u:U2,s:OK},
+{b:ZPV,ch:'《论用神》',q:'八字用神，专求月令，以日干配月令地支，而生克不同，格局分焉。',p:'用神专由月令求得。以日干与月支相配，依生克关系的不同，分出各种格局。',v:'网络录入本，未注明底本',u:ZPU,s:OK},
+{b:ZPV,ch:'《论十干得时不旺失时不弱》',q:'书云，得时俱为旺论，失时便作衰看，虽是至理，亦死法也……是故十干不论月令休囚，只要四柱有根，便能受财官食神而当伤官七煞……干多不如根重，理固然也。',p:'只凭当令与否判断旺衰，虽有道理，却过于死板。日干即使失令，只要在地支有根，仍能承受财、官等。',v:'网络录入本，未注明底本',u:ZPU,s:OK},
+{b:DT,ch:'通神论《衰旺》任氏注',q:'得时俱为旺论，失令便作衰看，虽是至理，亦死法也……是故日干不论月令休囚，只要四柱有根，便能受财官食神而当伤官七杀。',p:'与《子平真诠》文字大体相同。两书的先后和承袭关系，本工具没有考证。',v:'网络录入本，未注明底本',u:DU,s:OK},
+{b:SK,ch:'卷二《论人元司事》引醉醒子，叶 35a 起',q:'以金木水火分旺四时，各得七十二日，土旺四季，各有十八日，共三百六十日，乃成岁焉。',p:'木、火、金、水分别主导四季，每季末划出一段时间归土。',v:V4,u:U2,s:OK},
+{b:SK,ch:'卷二《论人元司事》，叶 33a',q:'如正月建寅，寅中有艮土用事五日，丙火长生五日，甲木二十日。',p:'寅月中，土当令五日，丙火五日，甲木二十日。',v:V4,u:U2,s:OK},
+{b:SK,ch:'卷二《论人元司事》，叶 34a',q:'正月寅（立春、雨水）：己土七日，丙火五日，甲木十八日。',p:'同一篇所列的另一份日数表。',v:V4,u:U2,s:OK},
+{b:DT,ch:'通神论《月令》原注',q:'如寅月生人，立春后七日前，皆值戊土用事；八日后十四日前者，丙火用事；十五日后，甲木用事。',p:'立春后前七日为戊土，第八至十四日为丙火，第十五日起为甲木。',v:'网络录入本，未注明底本',u:DU,s:OK},
+{b:'whitesm2000. Large-Scale Empirical Audit of Four Pillars of Destiny (Saju / BaZi) Across 88,351 Individuals Reveals Null Predictive Validity',ch:'GitHub 公开资料库说明',q:'0 / 129 pre-registered classical Saju rules survived Benjamini–Hochberg FDR correction.',p:'129 条预先登记的传统规则，经多重比较校正后，没有一条成立。',v:'作者自行公开的手稿与程序，未见同行评审。只读了说明，没有重新计算',u:'https://github.com/whitesm2000/saju-empirical-audit',s:'已核对说明原文'},
+{b:'Mocan, N. H., & Yu, H. (2020). Can Superstition Create a Self-Fulfilling Prophecy? School Outcomes of Dragon Children in China. Journal of Human Capital, 14(4), 485–534',ch:'摘要',p:'龙年出生者学业成绩较高，计入父母期望后差异消失。父母对龙年子女的期望和投入更高。',v:'读的是 2017 年工作论文 NBER w23709 的摘要',u:'https://www.nber.org/papers/w23709',s:'据摘要'},
+{b:'Carlson, S. (1985). A double-blind test of astrology. Nature, 318, 419–425. doi:10.1038/318419a0',ch:'摘要，以及文献 16 的转述',p:'占星师将星盘与性格测验结果配对，结果未支持占星的主张。',v:'没有读到全文',u:'https://ui.adsabs.harvard.edu/abs/1985Natur.318..419C/abstract',s:'据摘要与转述'},
+{b:'McRitchie, K. (2016). Clearing the Logjam in Astrological Research. Journal of Consciousness Studies, 23(9–10), 153–179',ch:'关于 Carlson 实验的部分',p:'列举 Ertel（2009）等人对 Carlson 数据的重新分析，认为原结论存在问题。作者立场偏向占星。',v:'PhilArchive 公开全文',u:'https://philarchive.org/archive/MCRCTL',s:'经网页读取工具核对'},
+{b:'《四库全书》本《三命通会》提要，清纪昀等撰，乾隆四十四年（1779 年）',ch:'提要，叶 2a',q:'且胎元等论，施之今日亦多有不验。言命学者，但当得其大意而变通之可矣。',p:'胎元等说法，用在当时也多有不能应验之处。研究命学的人，掌握大意并加以变通即可。',v:V4,u:'https://raw.githubusercontent.com/kanripo/KR3g0042/master/KR3g0042_000.txt',s:OK}];
+const $=i=>document.getElementById(i),one=(r,q)=>`${r.b}。${r.ch}。${q&&r.q?`<br>原文：“${r.q}”`:''}${q?`<br>大意：${r.p}`:''} <a href="${r.u}" target="_blank" rel="noopener">查看来源</a><em>${r.v}。核对状态：${r.s}。</em>`;
+$('refs').innerHTML=REF.map(r=>`<li>${one(r)}</li>`).join('');
+let back;const shut=()=>{$('pp').hidden=true;back?.focus({preventScroll:true})};
+document.addEventListener('click',e=>{const b=e.target.closest('.c');if(b){back=b;const r=REF[b.dataset.r-1];$('ppi').innerHTML=`<p><b>[${b.dataset.r}]　${r.b}</b></p><p>${r.ch}</p>${r.q?`<blockquote><p>${r.q}</p></blockquote>`:''}<p>${r.p}</p><p><a href="${r.u}" target="_blank" rel="noopener">查看来源</a><em>${r.v}。核对状态：${r.s}。</em></p><button class="x">关闭</button>`;$('pp').hidden=false;$('pp').scrollTop=0;$('ppi').querySelector('.x').focus({preventScroll:true});return}if(!$('pp').hidden&&(e.target.closest('.x')||!e.target.closest('.pp')))shut()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pp').hidden)shut()});
+document.querySelectorAll('.c').forEach(b=>b.setAttribute('aria-label','出处 '+b.dataset.r));
+const G='甲乙丙丁戊己庚辛壬癸',Z='寅卯辰巳午未申酉戌亥子丑',W='木火土金水',ZW='木木土火火土金金土水水土',L='旺休囚死相',ORD='旺相休囚死',wg=g=>W[G.indexOf(g)>>1],zw=z=>ZW[Z.indexOf(z)],lv=(me,m)=>L[(W.indexOf(m)-W.indexOf(me)+5)%5];
+const JQ=['立春','惊蛰','清明','立夏','芒种','小暑','立秋','白露','寒露','立冬','大雪','小寒'],WHY=(a,m)=>({旺:`${a}与${m}相同`,相:`${m}生${a}`,休:`${a}生${m}`,囚:`${a}克${m}`,死:`${m}克${a}`})[lv(a,m)];
+let g='乙',z='子';const bt=(l,k)=>[...l].map(x=>`<button data-${k}="${x}">${x}</button>`).join('');$('gs').insertAdjacentHTML('beforeend',bt(G,'g'));$('zs').insertAdjacentHTML('beforeend',bt(Z,'z'));
+$('mx').innerHTML=`<thead><tr><th>时令</th>${[...W].map(w=>`<th>${w}</th>`).join('')}</tr></thead><tbody>${[['春','木'],['夏','火'],['六月','土'],['秋','金'],['冬','水']].map(([t,m])=>`<tr><th>${t}</th>${[...W].map(w=>`<td class="s${ORD.indexOf(lv(w,m))+1}" data-c="${m}${w}">${lv(w,m)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+function draw(){const me=wg(g),m=zw(z),C=220,P=(r,a)=>[C+r*Math.cos(a),C+r*Math.sin(a)],A=i=>(-90+30*(i-1))*Math.PI/180,seg=(r1,r2,a,b)=>{const p=[P(r1,a),P(r2,a),P(r2,b),P(r1,b)].map(x=>x.map(v=>v.toFixed(1)).join(' ')),f=b-a>Math.PI?1:0;return `M${p[0]}L${p[1]}A${r2} ${r2} 0 ${f} 1 ${p[2]}L${p[3]}A${r1} ${r1} 0 ${f} 0 ${p[0]}Z`},h=Math.PI/12;
+ let s='';[...Z].forEach((x,i)=>{const a=A(i),on=x===z,[u,v]=P(156,a),[p,q]=P(108,a),[j,k]=P(203,a-h);s+=`<path d="${seg(132,180,a-h,a+h)}" fill="${on?'var(--on)':'none'}" stroke="var(--soft)"/><path d="${seg(84,132,a-h,a+h)}" fill="${on?'var(--tint)':'none'}" stroke="var(--line)"/><text x="${u}" y="${v+8}" text-anchor="middle" font-size="23" fill="${on?'#fff':'var(--ink)'}">${x}</text><text x="${p}" y="${q+6}" text-anchor="middle" font-size="17" fill="var(--soft)">${ZW[i]}</text><text x="${j}" y="${k+5}" text-anchor="middle" font-size="14" fill="var(--soft)">${JQ[i]}</text>`});
+ s+=`<text x="220" y="207" text-anchor="middle" font-size="21" fill="var(--ink)">${g}${me}</text><text x="220" y="249" text-anchor="middle" font-size="35" font-weight="700" fill="var(--rt)">${lv(me,m)}</text>`;$('ring').innerHTML=s;$('ring').setAttribute('aria-label',`${g}${me}生于${z}月，等级为${lv(me,m)}`);
+ $('say').innerHTML=`<b>${g}${me}生于${z}月，${m}当令，等级为“${lv(me,m)}”。</b><br>依据：${WHY(me,m)}。`;
+ document.querySelectorAll('[data-g],[data-z]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g||b.dataset.z===z));document.querySelectorAll('[data-c]').forEach(t=>t.classList.toggle('on',t.dataset.c===m+me))}
+$('gs').onclick=e=>{const b=e.target.closest('[data-g]');if(b){g=b.dataset.g;draw()}};$('zs').onclick=e=>{const b=e.target.closest('[data-z]');if(b){z=b.dataset.z;draw()}};draw();
+</script></body></html>
