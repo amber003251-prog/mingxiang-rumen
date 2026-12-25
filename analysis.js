@@ -5,8 +5,10 @@ function strength(c){
  const roots=c.p.map((x,i)=>x&&i!==1&&[...HIDE[x[1]]].some(g=>ganWx(g)===me)?PN[i]+'支'+x[1]:0).filter(Boolean);
  const hs=c.p.map((x,i)=>x&&i!==2&&help(ganWx(x[0]))?x[0]:0).filter(Boolean);
  const shi=hs.length>=2,sc=ling+(roots.length>0)+shi;
- const v=sc===3||(ling&&roots.length>=2)?'偏强':sc===0||(!ling&&sc===1)?'偏弱':'强弱难定';
- return{me,mw,ling,roots,hs,shi,v}}
+ let v=sc===3||(ling&&roots.length>=2)?'偏强':sc===0||(!ling&&sc===1)?'偏弱':'强弱难定';
+ // 再和加权份量（reading.js 的 power）对一遍：一致才下结论，v3 是只看三项的结果
+ const h=power(c).help,v3=v;v=v3==='偏强'?h>=.5?v3:'强弱难定':v3==='偏弱'?h<.5?v3:'强弱难定':h>=.6?'偏强':h<=.3?'偏弱':v3;
+ return{me,mw,ling,roots,hs,shi,v,v3}}
 // 月支藏干谁透出天干就取谁；主气优先；都不透取主气；和日主同类的月令另论
 function pattern(c){
  const d=c.day,z=c.p[1][1],hid=[...HIDE[z]],st=c.p.map((x,i)=>x&&i!==2?x[0]:0),same=g=>ganWx(g)===ganWx(d);
@@ -74,7 +76,7 @@ function story(c,l){ // 五句话总结
  v?`看${l.gz}大运：天干${v.g}；地支${v.z}。${v.m.length?'它和原盘的关系是：'+join(v.m)+'。':''}`:''].filter(Boolean)}
 // 整盘练习：随机排一张盘，出六道题
 function wholeQuiz(mk,R){
- let c,b,p;do{b={sex:R(['男','女']),y:R(Array.from({length:50},(_,i)=>1960+i)),m:R([1,2,3,4,5,6,7,8,9,10,11,12]),d:R(Array.from({length:28},(_,i)=>i+1)),h:R([2,4,6,8,10,12,14,16,18,20,22]),mi:0};c=cast({...b,zone:'Asia/Shanghai',lon:116.4,zi:'23'});p=pattern(c)}while(c.dst||p.alt||!p.name.endsWith('格'));
+ let c,b,p;do{b={sex:R(['男','女']),y:R(Array.from({length:50},(_,i)=>1960+i)),m:R([1,2,3,4,5,6,7,8,9,10,11,12]),d:R(Array.from({length:28},(_,i)=>i+1)),h:R([2,4,6,8,10,12,14,16,18,20,22]),mi:0};c=cast({...b,zone:'Asia/Shanghai',lon:116.4,zi:'23'});p=pattern(c)}while(c.dst||strength(c).v!==strength(c).v3||p.alt||!p.name.endsWith('格'));
  const z=c.p[1][1],s=strength(c),me=s.me,rt=s.roots.length?join(s.roots.map(x=>x.slice(0,2))):'都没有',r=relations(c),no='没有明显的合冲刑害';
  const oth=[];while(oth.length<6){const y=wholeRel(R);if(!r.some(x=>x.t===y)&&!oth.includes(y))oth.push(y)}
  const some=r.length?R(r):null,fg=['正官格','七杀格','正财格','偏财格','正印格','偏印格','食神格','伤官格','建禄格',yang(c.day)?'月刃格':'月劫格'];

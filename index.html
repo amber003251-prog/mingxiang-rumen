@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <title>命相入门</title>
-<meta name="description" content="八字、面相、手相的中文入门学习工具：每日小事、排盘、读盘、课程、实例和练习，手机可用，不需要登录。">
+<meta name="description" content="八字、面相、手相的中文入门学习工具：把八字画成一幅画来解读，有名人案例、名词解释和练习，手机可用，不需要登录。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&display=swap" media="print" onload="this.media='all'">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c0261a"><meta name="apple-mobile-web-app-title" content="命相入门">
@@ -83,9 +83,31 @@ textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(
 .day-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:440px;margin:12px 0}.day-grid div{aspect-ratio:1;border-radius:4px;display:grid;place-items:center;font-size:14px;background:var(--tint)}.day-grid .l1{background:var(--hi)}.day-grid .l2{background:var(--yel);color:#231513}.day-grid .l3{background:var(--red);color:#fff}.day-grid .t{box-shadow:0 0 0 2px var(--ink)}
 .day-note{border-top:1px solid var(--line);padding:12px 0}.day-note p{margin:4px 0 0;overflow-wrap:anywhere}
 @media(max-width:820px){.day-cards{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){.day-it{grid-template-columns:36px minmax(0,1fr) auto;gap:10px;padding:12px}.day-ck{width:36px;height:36px;font-size:17px}.day-it button{padding:8px 12px}}
+.rb0{padding-top:14px}.rb0 .mine{margin-top:0}.rdr{max-width:980px}.rs{display:flex;gap:6px;margin:0 0 12px}.rs>div{flex:1;max-width:92px;display:grid;justify-items:center;background:var(--tint);border-radius:4px;padding:4px 0 6px}.rs small{font-size:13px;color:var(--soft);line-height:1.5}.rs b{font-size:26px;line-height:1.25;width:44px;text-align:center;border-radius:4px}.rs b.on{background:var(--hi);box-shadow:0 0 0 2px var(--yel)}
+.sc{display:block;width:100%;height:auto;border-radius:4px}.th{width:100%;height:auto;display:block}
+.rc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px 30px;align-items:start;margin-bottom:14px}.rc.np{grid-template-columns:minmax(0,1fr)}.wide{grid-column:1/-1}.rc+.rc{border-top:1px solid var(--line);padding-top:26px;margin-top:26px}
+.rn{color:var(--soft);font-size:15px;margin:0 0 4px}.rh{font-size:clamp(25px,5vw,32px);line-height:1.35;margin:0 0 10px;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}.rt p{margin-bottom:8px}.ry{background:var(--tint);border-radius:4px;padding:12px 14px;margin:14px 0 6px;font-size:15px}.ry p,.ry ul{margin:0}.ry ul{padding-left:1.2em}.ryh{display:block;color:var(--rt)}.ryh:empty{display:none}
+.ry .tri{list-style:none;padding:0}.tri li{display:flex;gap:10px;padding:4px 0}.tri b{color:var(--rt);width:1em}.tri .y b{color:var(--木)}.tri small{display:block;font-size:14px;color:var(--soft)}
+.rm{border:0!important}.rm summary{font-size:16px;color:var(--rt);padding:10px 0}.rnav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0}.rnav button{min-width:96px}.rnav.s{justify-content:center}.rnav.s button{border:0;background:none;color:var(--rt);text-decoration:underline}.rd{display:flex;gap:6px}.rd i{width:8px;height:8px;border-radius:50%;background:var(--line)}.rd .on{background:var(--rt)}
+button:disabled{opacity:.4}
+.lg{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;font-size:15px}.lg li{display:flex;gap:7px;align-items:center}.lg i{width:12px;height:12px;border-radius:3px;flex:none}.lg span{margin-left:auto;color:var(--soft);font-size:14px}
+.rb>div{display:grid;grid-template-columns:3em 1fr 4.6em;gap:4px 10px;align-items:center;margin:8px 0}.rb span i{display:block;height:14px;border-radius:2px}.rb em{font-style:normal;font-size:14px}.rb small{grid-column:2/-1;color:var(--soft);font-size:14px;line-height:1.4}
+.tz{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end;background:var(--tint);border-radius:4px;padding:16px;text-align:center}.tz p{margin:0;font-size:14px;color:var(--soft)}.tz b{font-size:32px;display:block}.tz small{font-size:14px;color:var(--soft)}
+.lk{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 8px}.lk button{flex:1 0 76px;padding:8px 4px;line-height:1.4;border-bottom-width:6px}.lk .g{border-bottom-color:#2f9a50}.lk .m{border-bottom-color:var(--yel)}.lk .b{border-bottom-color:#c0261a}.lk b{display:block;font-size:22px}.lk span,.lk small{font-size:14px;color:inherit}.lk em{font-style:normal;color:var(--rt);font-weight:700}.lk [aria-pressed=true]{background:var(--hi);border-color:var(--yel)}.lkd{padding:10px 0 0}.lkd h4{margin:0 0 4px;font-size:18px}.ev{border-left:4px solid var(--yel);padding-left:12px}.ev b{display:block;color:var(--rt)}
+.deep{margin-top:40px}.dpb{border-radius:4px;padding:0 14px;margin-bottom:26px}
+.ul{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:8px;max-width:640px}.ul button{width:100%;display:flex;gap:14px;align-items:center;text-align:left;font-size:18px;padding:10px 14px}.ul b{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--rt);flex:none}.ul .nx{border:2px solid var(--yel)}.ul .nx b{background:var(--yel);color:#231513}
+.lk0{border:0;background:none;color:var(--rt);text-decoration:underline;padding:0;min-width:0}.u2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px 34px;align-items:start}.up{max-width:520px}.uo{background:var(--tint);border-radius:4px;padding:12px 14px;margin:12px 0;min-height:76px}.uw{margin-bottom:12px}.ur{display:block;margin:6px 0}.ur input{padding:0!important;border:0!important;accent-color:var(--red)}
+.tg10{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.tg10 button{padding:4px 2px 6px;line-height:1.3}.tg10 b{display:block;font-size:22px}.tg10 small{font-size:13px}.tg10 [aria-pressed=true]{background:var(--hi);border-color:var(--yel)}
+.ut{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ut button{padding:8px 4px;font-size:15px}.ut [aria-pressed=true]{background:#19753a;border-color:#19753a;color:#fff}.us{padding-left:1.3em}.us b{display:block}.us li{margin-bottom:8px}.uq{border-top:1px solid var(--line);margin-top:20px;padding-top:18px;max-width:720px}.qi{width:130px;margin:0 0 6px}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin:16px 0}.pg button{padding:0 0 12px;text-align:left;overflow:hidden}.pg .sc{border-radius:0;margin-bottom:10px}.pg b{font-size:22px;padding:0 14px;display:block}.pg span{padding:0 14px;color:var(--soft);font-size:15px}
+.pb{background:var(--tint);border-radius:4px;padding:14px 16px;max-width:980px}.pb p{margin:0 0 8px}blockquote{margin:10px 0;padding-left:14px;border-left:4px solid var(--yel);font-family:"Noto Serif SC","Songti SC",serif}cite{display:block;font-style:normal;font-size:14px;color:var(--soft)}.yn{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:980px;margin-bottom:14px}.yn>div{border:1px solid var(--line);border-radius:4px;padding:14px 16px}.yn h4{margin:0 0 6px;font-size:18px}.yn ul{margin:0;padding-left:1.2em}.yn li{margin-bottom:8px}
+.tm{cursor:pointer;text-decoration:underline dotted var(--rt) 2px;text-underline-offset:4px}
+#tmp{position:fixed;inset:0;z-index:20;background:#0006;display:flex;align-items:flex-end;justify-content:center}#tmp>div{background:var(--bg);width:100%;max-width:560px;border-radius:8px 8px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}#tmp .k{margin:0 0 6px}#tmp h3{font-size:24px}#tmp p{font-size:17px}#tmp .chips{margin:14px 0 0}.bt{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:6px;color:var(--ink);text-decoration:none}
+#tq{max-width:480px;display:block;margin-top:6px}.tl{margin:14px 0 26px;columns:2;column-gap:44px}.ti{break-inside:avoid;border-bottom:1px solid var(--line);padding:12px 0}.ti h3{margin:0 0 2px;font-size:20px}.ti small{font:14px/1.5 "PingFang SC","Microsoft YaHei",sans-serif;color:var(--soft);font-weight:400}.ti .tg{color:var(--rt);margin-left:8px}.ti p{margin:0 0 4px}
+@media(max-width:820px){.rc,.u2,.yn{grid-template-columns:minmax(0,1fr)}.tl{columns:1}}@media(max-width:420px){.lg{gap:4px 12px}.lg li{font-size:14px;gap:5px}.lg span{font-size:13px}}
 </style></head><body>
 <header class="red"><div class="wrap top"><h1>命相入门</h1><span id="lead"></span></div></header>
-<nav aria-label="页面"><div class="wrap mods" id="mods"><a href="#day-now">每日</a><a href="#chart">八字</a><a href="#face-map">面相</a><a href="#palm-map">手相</a></div><div class="wrap views" id="views"></div></nav>
+<nav aria-label="页面"><div class="wrap mods" id="mods"><a href="#chart">八字</a><a href="#face">面相</a><a href="#palm">手相</a><a href="#day-now">每日</a></div><div class="wrap views" id="views"></div></nav>
 <main>
 <section id="v-chart">
  <div class="red"><div class="wrap">
@@ -106,16 +128,20 @@ textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(
    <span class="w6 k">生日只存在您这台设备的浏览器里，不会发送出去。</span>
   </form>
   <div class="chips" id="saved" hidden></div>
- </div><div class="wrap stage"><div><div class="slips" id="slips"></div><ul class="notes" id="notes"></ul></div><div class="say" id="say" aria-live="polite"></div></div></div>
- <div class="band"><div class="wrap"><h2>九步读懂这张盘</h2><p>第一次看，先弄懂前三步就够了，其余的学到了再点开。</p><div class="chips"><button id="allst">全部展开</button></div><div class="steps" id="steps"></div><div class="mine" style="margin-top:34px"><h3>最后，连成一段话</h3><div id="sum"></div><p class="k" style="color:inherit">写总结的顺序：日主和季节、强弱、格局和配合、需要什么、大运。这段是按规则自动写的草稿，您可以试着用自己的话重写一遍。</p></div></div></div>
- <div class="band tint"><div class="wrap"><h2>大运和流年</h2><p id="luckinfo"></p><div class="scroll"><div class="row" id="luck"></div></div><p id="lucksay" style="margin:14px 0"></p><div class="scroll"><div class="row" id="years"></div></div><p id="yearsay" style="margin:14px 0 0"></p></div></div>
+ </div></div>
+ <div class="band rb0"><div class="wrap"><p class="mine" id="rdtip" hidden>这是示例，讲的是一位 1993 年冬天出生的人。点上面的黄色按钮，换成您自己的。</p><div class="rdr" id="read"></div>
+ <details class="deep" id="deepd"><summary>进阶：专业排盘</summary><div id="deep">
+ <div class="red dpb"><div class="stage"><div><div class="slips" id="slips"></div><ul class="notes" id="notes"></ul></div><div class="say" id="say" aria-live="polite"></div></div></div>
+ <h2>书上的九步</h2><p>和上面讲的是同一张盘，这里用书里的名称。</p><div class="chips"><button id="allst">全部展开</button></div><div class="steps" id="steps"></div><div class="mine" style="margin-top:34px"><h3>用书里的话总结</h3><div id="sum"></div></div>
+ <h2 style="margin-top:34px">大运和流年</h2><p id="luckinfo"></p><div class="scroll"><div class="row" id="luck"></div></div><p id="lucksay" style="margin:14px 0"></p><div class="scroll"><div class="row" id="years"></div></div><p id="yearsay" style="margin:14px 0 0"></p>
+ </div></details></div></div>
 </section>
-<section id="v-learn" hidden><div class="band"><div class="wrap learn"><ol id="toc"></ol><article id="lesson"></article></div></div></section>
-<section id="v-cases" hidden><div class="band"><div class="wrap learn"><ol id="clist"></ol><article id="case"></article></div></div></section>
+<section id="v-learn" hidden><div class="band"><div class="wrap" id="unit"></div><div class="wrap learn" hidden><ol id="toc"></ol><article id="lesson"></article></div></div></section>
+<section id="v-cases" hidden><div class="band"><div class="wrap" id="case"></div></div></section>
 <section id="v-quiz" hidden><div class="band"><div class="wrap"><h2>练习</h2><div class="chips" id="topics"></div><div class="quiz" id="quiz"></div></div></div></section>
-<section id="v-tables" hidden><div class="band"><div class="wrap"><h2>速查</h2><div class="two" id="tables"></div></div></div></section>
+<section id="v-tables" hidden><div class="band"><div class="wrap"><h2>名词解释</h2><p>看到不懂的词就来这里搜。正文里带点线的词，点一下也会解释。</p><div id="terms"></div><details class="rm"><summary>速查表（进阶）</summary><div class="two" id="tables"></div></details></div></div></section>
 <section id="v-fp" hidden></section>
 </main>
 <footer class="red"><div class="wrap"><p>八字、面相、手相都是传统文化，没有科学证据证明它们能预测人生。拿来了解古人的思路很有意思，但健康、婚姻、钱财上的决定请不要靠它们。</p><p style="margin:0">八字的节气与农历数据来自开源项目 lunar-javascript（<a href="lunar-LICENSE.txt" style="color:inherit">MIT 许可</a>）。可排 1902 至 2098 年。</p></div></footer>
-<script src="lunar.js?v=dbd3d2e8"></script><script src="engine.js?v=5eded792"></script><script src="content.js?v=ed3a8ef7"></script><script src="analysis.js?v=72a9e315"></script><script src="cases.js?v=5ee3ad00"></script><script src="fp-core.js?v=1062ee55"></script><script src="face.js?v=bd14af4c"></script><script src="palm.js?v=a27bb6e5"></script><script src="daily.js?v=1adb72e9"></script><script src="app.js?v=c031cacd"></script>
+<script src="lunar.js?v=dbd3d2e8"></script><script src="engine.js?v=5eded792"></script><script src="content.js?v=ed3a8ef7"></script><script src="analysis.js?v=05c5437b"></script><script src="scene.js?v=41f40826"></script><script src="reading.js?v=2d750569"></script><script src="cases.js?v=5ee3ad00"></script><script src="people.js?v=4d9442d0"></script><script src="units.js?v=2beecfc0"></script><script src="terms.js?v=62d552e1"></script><script src="fp-core.js?v=1062ee55"></script><script src="face.js?v=bd14af4c"></script><script src="palm.js?v=a27bb6e5"></script><script src="daily.js?v=a3c1cd12"></script><script src="app.js?v=f032abb7"></script>
 </body></html>

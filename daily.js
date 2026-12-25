@@ -38,18 +38,16 @@ const cn=k=>{const[y,m,d]=k.split('-').map(Number);return `${m}月${d}日 周${'
 let api,habitEdit=false;
 const days=()=>{const x=api.get('day');return x&&typeof x==='object'?x:{}},habit=()=>api.get('habit')||'';
 const put=(k,o)=>{const x=days();api.set('day',{...x,[k]:{...x[k],...o}})};
-// 盘里最突出的两组和最少的一组：天干各 1 分，地支主气 1 分，月支 2 分
-function rank(){const c=ctx.chart(),n={};for(const k in GRP)n[k]={k,s:0,at:[]};
- const add=(t,s,w)=>{for(const k in GRP)if(GRP[k].g.includes(t)){n[k].s+=s;n[k].at.push(w+t)}};
- c.p.forEach((p,i)=>{if(!p)return;const N='年月日时'[i];if(i!==2)add(tenGod(c.day,p[0]),1,N+'干');add(tenGod(c.day,HIDE[p[1]][0]),i===1?2:1,N+'支')});
- return Object.values(n).sort((a,b)=>b.s-a.s)}
+// 最突出的两组和最少的一组，和“解读”用同一种算法
+function rank(){const c=ctx.chart(),K=['比劫','食伤','财','官杀','印'],at=i=>rolesOf(c,i).map(k=>`${spot(k)}的“${chOf(c,k)}”`);
+ return[...power(c).role].sort((a,b)=>b.s-a.s).map(r=>({k:K[r.i],i:r.i,s:r.s,at:at(r.i)}))}
 function now(el){
  const k=key(),d=days()[k]||{},h=habit(),nl=ctx.nextLesson(),[y,m,dd]=k.split('-').map(Number),s=SAY[Math.floor(Date.UTC(y,m-1,dd)/864e5)%SAY.length],qn=Math.min(d.q||0,5);
  const n=(d.l?1:0)+(qn>=5?1:0)+(d.h?1:0);
  el.innerHTML=`<div class="red day-top"><div class="wrap"><p>${cn(k)}</p><p class="han day-say">${s[0]}</p><p>《周易》${s[1]}。${s[2]}</p></div></div>
  <div class="band"><div class="wrap"><h2>今天三件小事</h2><p class="k">做一件也算数，不必都做完。</p>
  <div class="day-list">
- <div class="day-it ${d.l?'ok':''}"><b class="day-ck">${d.l?'✓':'1'}</b><div><h3>学一点</h3><p>${d.l?'今天学过了。':nl?`接着学第 ${nl.n} 课：${nl.t}`:'课程都学完了，可以挑一课复习。'}</p></div><button ${d.l?'':'class="go"'} data-act="learn">${d.l?'再看看':'去学'}</button></div>
+ <div class="day-it ${d.l?'ok':''}"><b class="day-ck">${d.l?'✓':'1'}</b><div><h3>学一点</h3><p>${d.l?'今天学过了。':nl?`接着学第 ${nl.n} 步：${nl.t}`:'七步都学完了，可以看看名人的盘。'}</p></div><button ${d.l?'':'class="go"'} data-act="learn">${d.l?'再看看':'去学'}</button></div>
  <div class="day-it ${qn>=5?'ok':''}"><b class="day-ck">${qn>=5?'✓':'2'}</b><div><h3>练五题</h3><p>${qn>=5?`今天练了 ${d.q} 题。`:`${qn} / 5，只出您学过的内容。`}</p></div><button ${qn>=5?'':'class="go"'} data-act="quiz">${qn>=5?'再练':'去练'}</button></div>
  <div class="day-it ${d.h?'ok':''}"><b class="day-ck">${d.h?'✓':'3'}</b><div><h3>做一件小事</h3><p>${h?esc(h):'还没有选。可以从自己的长处和容易过头的地方里挑一件。'}</p></div>${h?`<button ${d.h?'':'class="go"'} data-act="did">${d.h?'取消':'做到了'}</button>`:'<button class="go" data-act="self">去选</button>'}</div>
  </div>${n===3?'<div class="mine"><b>三件都做了。</b>今天可以安心收工。</div>':''}
@@ -58,11 +56,11 @@ function now(el){
  <p class="k">这里不看今日吉凶。一天过得怎样，主要看怎么过。</p></div></div>`}
 function self(el){
  const r=rank(),like=api.get('like')||{},h=habit(),demo=ctx.demo(),low=r[r.length-1];
- const card=(x,why)=>{const g=GRP[x.k],a=like[x.k];return `<div class="day-card"><h3>${x.k}　<span class="k">${g.w}</span></h3><p class="k">${why}</p><p><b>长处：</b>${g.good}。</p><p><b>容易过头：</b>${g.over}。</p><p>您觉得像自己吗？</p><div class="chips">${['像','有一点','不像'].map(t=>`<button data-like="${x.k}" data-v="${t}" aria-pressed="${a===t}">${t}</button>`).join('')}</div>${a==='不像'?'<p>那就放下这一条，以您对自己的了解为准。</p>':`<p><b>可以试的小事</b>，选一件每天做：</p>${g.do.map(t=>`<button class="day-do" data-do="${t}" aria-pressed="${h===t}">${h===t?'✓ ':''}${t}</button>`).join('')}`}</div>`};
- el.innerHTML=`<div class="band"><div class="wrap"><h2>认识自己</h2><p>古人看盘，讲究“过”和“不及”：长处用过了头，就成了短处。这里从${demo?'示例盘':'您的盘'}里挑出最突出的两组十神，当作一面镜子来问自己。</p>
+ const card=(x,why)=>{const g=GRP[x.k],a=like[x.k];return `<div class="day-card"><h3>${ROLE[x.i].n}　<span class="k">${g.w}</span></h3><p class="k">${why}</p><p><b>长处：</b>${g.good}。</p><p><b>容易过头：</b>${g.over}。</p><p>您觉得像自己吗？</p><div class="chips">${['像','有一点','不像'].map(t=>`<button data-like="${x.k}" data-v="${t}" aria-pressed="${a===t}">${t}</button>`).join('')}</div>${a==='不像'?'<p>那就放下这一条，以您对自己的了解为准。</p>':`<p><b>可以试的小事</b>，选一件每天做：</p>${g.do.map(t=>`<button class="day-do" data-do="${t}" aria-pressed="${h===t}">${h===t?'✓ ':''}${t}</button>`).join('')}`}</div>`};
+ el.innerHTML=`<div class="band"><div class="wrap"><h2>认识自己</h2><p>古人看盘，讲究“过”和“不及”：长处用过了头，就成了短处。这里从${demo?'示例盘':'您的盘'}里挑出最多的两种角色和最少的一种，当作一面镜子来问自己。</p>
  ${demo?'<div class="mine"><b>现在用的是示例盘。</b>填上您的生日，这里会换成您自己的。<div class="chips" style="margin:10px 0 0"><button class="go" data-act="birth">去填生日</button></div></div>':''}
- <div class="day-cards">${r.slice(0,2).map(x=>card(x,`盘里有${x.at.join('、')}，比较突出。`)).join('')}${card(low,low.s?`盘里只有${low.at.join('、')}，用得比较少，可以有意练一练。`:'盘面和地支主气里都没有，不代表缺了什么，可以当作一个新角度。')}</div>
- <p class="k">这是按十神的传统含义写的反思提问，没有科学证据证明它能测出性格。像不像，您说了算；健康、钱财、感情上的大事，请按实际情况决定。</p></div></div>`}
+ <div class="day-cards">${r.slice(0,2).map(x=>card(x,`盘里${tenth(x.s)}${x.at.length?'，看得到的在'+x.at.join('、'):'，藏在下面一排的字里'}。`)).join('')}${card(low,low.s?`盘里${tenth(low.s)}，最少，可以有意练一练。`:'盘里没有，不代表缺了什么，可以当作一个新角度。')}</div>
+ <p class="k">这是按古人对每种角色的说法写的反思提问，没有科学证据证明它能测出性格。像不像，您说了算；健康、钱财、感情上的大事，请按实际情况决定。</p></div></div>`}
 function look(el){
  const x=days(),h=habit(),ks=Array.from({length:28},(_,i)=>back(27-i)),cnt=f=>ks.filter(k=>x[k]&&f(x[k])).length;
  const lv=k=>{const d=x[k]||{};return(d.l?1:0)+((d.q||0)>=5?1:0)+(d.h?1:0)},any=d=>d.l||d.q||d.h||d.t;
