@@ -2,13 +2,13 @@
 window.TAROT=(()=>{
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const SUIT=[['权杖','w'],['圣杯','c'],['宝剑','s'],['星币','p']],RANK=['王牌','二','三','四','五','六','七','八','九','十','侍从','骑士','王后','国王'];
-const THEME={m:'大方向的选择',w:'行动和干劲',c:'感情和关系',s:'想法和说话',p:'钱、工作这类实际的事'};
+const THEME={m:'重大选择',w:'行动与意愿',c:'感情与关系',s:'思维与表达',p:'工作、财务等实际事务'};
 const CARDS=window.TAROT_DATA.map((r,i)=>{const [n,pic,kw,u,x,yes,no,fix,wu,wr,diff,en,eu,er]=r,g=i<22?'m':SUIT[Math.floor((i-22)/14)][1],k=i<22?i:(i-22)%14;
  return{i,g,k,n:n||SUIT[Math.floor((i-22)/14)][0]+RANK[k],pic,kw:kw.split('、'),u,x,yes,no,fix,wu,wr,diff,en,eu,er}});
 const id=(g,k)=>g==='m'?k:22+'wcsp'.indexOf(g)*14+k-1; // 小牌 k 从 1 数
 // ---- 图 ----
 const face=(i,rev,cls='')=>{const c=CARDS[i],cols=c.g==='m'?6:7,rows=c.g==='m'?4:2,x=c.k%cols,y=Math.floor(c.k/cols);
- return `<span class="tr-card ${rev?'rev':''} ${cls}" role="img" aria-label="${c.n}${rev?'，倒放':''}" style="background-image:url(tarot-${c.g}.webp);background-size:${cols*100}% ${rows*100}%;background-position:${x/(cols-1)*100}% ${y/(rows-1)*100}%"></span>`};
+ return `<span class="tr-card ${rev?'rev':''} ${cls}" role="img" aria-label="${c.n}${rev?'，逆位':''}" style="background-image:url(tarot-${c.g}.webp);background-size:${cols*100}% ${rows*100}%;background-position:${x/(cols-1)*100}% ${y/(rows-1)*100}%"></span>`};
 const back=()=>'<span class="tr-card tr-back" aria-hidden="true"></span>';
 const fig=(i,rev,t)=>`<figure class="tr-fig">${face(i,rev)}<figcaption>${t??CARDS[i].n+(rev?'（逆位）':'')}</figcaption></figure>`;
 const shuf=a=>{a=[...a];const r=new Uint32Array(a.length);crypto.getRandomValues(r);for(let i=a.length-1;i>0;i--){const j=r[i]%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -21,44 +21,45 @@ function load(api){let s;try{s=api.get('tarot')}catch{}
  return{done:Array.isArray(s.done)?s.done.filter(Number.isInteger):[],rv:!!s.rv,n:s.n===1?1:3,t:TOPIC[s.t]?s.t:'做事',last:good(s.last)?s.last:null,log:Array.isArray(s.log)?s.log.filter(good).slice(0,30):[]}}
 const save=(api,s)=>{try{api.set('tarot',{done:s.done,rv:s.rv,n:s.n,t:s.t,last:s.last,log:s.log})}catch{}};
 // ---- 解读 ----
-const TOPIC={做事:['这件事现在怎样，卡在哪里，我可以怎么做？','手上这件事，最近一次停下来是因为什么？'],关系:['我和这个人现在怎样，卡在哪里，我可以怎么做？','最近一次觉得别扭，是哪一天、为了哪句话？'],学习:['我学这个现在怎样，卡在哪里，我可以怎么做？','最近一次学不下去，是停在哪一页、哪一步？'],自己:['我最近的状态怎样，卡在哪里，我可以怎么做？','这一周里，哪一天最像这张牌说的样子？']};
-const POS=['现状','卡点','可以怎么做'],PD=['现在是什么样子','什么让事情走不动','先从哪里动手'];
+const TOPIC={做事:['此事现状如何，阻碍何在，可以采取什么行动？','此事最近一次停顿的原因是什么？'],关系:['双方关系现状如何，阻碍何在，可以采取什么行动？','最近一次感到不适是在哪一天，因哪句话而起？'],学习:['学习现状如何，阻碍何在，可以采取什么行动？','最近一次学习中断，停在哪一部分？'],自己:['近期状态如何，阻碍何在，可以采取什么行动？','本周哪一天的情形与此牌最为接近？']};
+const TN={做事:'事务',关系:'关系',学习:'学习',自己:'自身'}; // 显示用；存档仍用原来的键
+const POS=['现状','阻碍','建议方向'],PD=['当前的情形','妨碍进展的因素','可以先采取的行动'];
 const nm=c=>`<b>${CARDS[c.i].n}${c.rev?'（逆位）':''}</b>`;
 const state=c=>c.rev?CARDS[c.i].x:CARDS[c.i].u,todo=c=>c.rev?CARDS[c.i].fix:CARDS[c.i].yes;
 function posText(c,p){const d=CARDS[c.i];
- if(p===0)return[`${state(c)}。`,c.rev?'逆位，读它不顺的一面':'正位，读它顺着的一面'];
- if(p===1)return[`${d.x}。`,c.rev?'放在“卡点”，读不顺的一面；又是逆位，这一点更明显':'放在“卡点”，再好的牌也读它不顺的一面'];
- return[`${todo(c)}。`,c.rev?'逆位，先把不顺的地方理一理，再往前':'放在“可以怎么做”，把牌意变成动作']}
+ if(p===0)return[`${state(c)}。`,c.rev?'逆位，取牌义受阻的一面':'正位，取牌义顺畅的一面'];
+ if(p===1)return[`${d.x}。`,c.rev?'“阻碍”位置取牌义受阻的一面；此牌又为逆位，程度较重':'“阻碍”位置一律取牌义受阻的一面，正位也是如此'];
+ return[`${todo(c)}。`,c.rev?'逆位，先处理受阻之处，再继续推进':'“建议方向”位置将牌义转为具体行动']}
 function story(cs,t){
- if(cs.length===1)return `今天抽到${nm(cs[0])}，它说的是：${state(cs[0])}。这张牌落在${THEME[CARDS[cs[0].i].g]}上。${todo(cs[0])}。`;
+ if(cs.length===1)return `今日所得为${nm(cs[0])}：${state(cs[0])}。此牌对应的方面是${THEME[CARDS[cs[0].i].g]}。建议：${todo(cs[0])}。`;
  const[a,b,c]=cs,[A,B,C]=cs.map(x=>CARDS[x.i].g),big=[A,B,C].filter(g=>g==='m').length,rv=cs.filter(x=>x.rev).length;
- return `现状是${nm(a)}：${state(a)}。卡住的地方是${nm(b)}：${CARDS[b.i].x}。${A===B?`两张都落在${THEME[A]}上，事情和难处出在同一处。`:`事情表面上关系到${THEME[A]}，真正卡住的却是${THEME[B]}。`}第三张${nm(c)}放在“可以怎么做”，落到动作上就是：${todo(c)}。${B===C?`办法也在${THEME[B]}里找，不用绕到别处。`:`所以不必只盯着${THEME[B]}，先从${THEME[C]}入手。`}${big>1?`三张里有${big===3?'三':'两'}张大牌，传统上会看成牵涉方向的事，值得多想几天。`:big===0?'三张都是小牌，说的是日常里能调整的事。':''}${rv>1?'逆位有两张以上，先理顺，再加力。':''}`}
-const yesno=(y,n)=>`<div class="tr-yn"><div><b>✓ 这样做</b><p>${y}。</p></div><div><b>✕ 先不做</b><p>${n}。</p></div></div>`;
-const deep=c=>`<details class="tr-more"><summary>想深入一点</summary><p><b>韦特原书的正位：</b>${c.wu}。</p><p><b>韦特原书的逆位：</b>${c.wr}。</p>${c.diff?`<p><b>说法不同的地方：</b>${c.diff}</p>`:''}<p class="tr-k" lang="en">${esc(c.eu)}${c.er?'<br>Reversed: '+esc(c.er):''}</p><p class="tr-k">英文出自韦特《塔罗图解》（The Pictorial Key to the Tarot，1910）。上面的白话是现在通行的读法，两者不总是一样。</p></details>`;
+ return `现状为${nm(a)}：${state(a)}。阻碍为${nm(b)}：${CARDS[b.i].x}。${A===B?`两张牌同属${THEME[A]}，现状与阻碍出自同一方面。`:`现状涉及${THEME[A]}，阻碍则在于${THEME[B]}。`}建议方向为${nm(c)}：${todo(c)}。${B===C?'建议与阻碍同属一个方面，可直接由此着手。':`因此可先从${THEME[C]}入手，再处理${THEME[B]}方面的阻碍。`}${big>1?`三张${big===3?'均为':'中有两张'}大牌，传统上视为涉及方向的议题，建议留出数日考虑。`:big===0?'三张均为小牌，所涉为日常可以调整的事项。':''}${rv>1?'逆位有两张以上，建议先处理受阻之处，再增加投入。':''}`}
+const yesno=(y,n)=>`<div class="tr-yn"><div><b>建议</b><p>${y}。</p></div><div><b>避免</b><p>${n}。</p></div></div>`;
+const deep=c=>`<details class="tr-more"><summary>补充说明</summary><p><b>韦特原书的正位：</b>${c.wu}。</p><p><b>韦特原书的逆位：</b>${c.wr}。</p>${c.diff?`<p><b>不同说法：</b>${c.diff}</p>`:''}<p class="tr-k" lang="en">${esc(c.eu)}${c.er?'<br>Reversed: '+esc(c.er):''}</p><p class="tr-k">英文出自韦特《塔罗图解》（The Pictorial Key to the Tarot，1910）。上文释义依现代通行读法写成，与韦特原义并非处处一致。</p></details>`;
 
 // ---- 抽牌 ----
 function draw(el,api){const S=load(api);let deck=null,picks=[],cur=0,noted=false;const G=()=>api.gloss?.(el);
- const setup=()=>{deck=null;el.innerHTML=`<div class="tr"><div class="tr-w"><h2>抽牌</h2><p>心里想一件事，抽出来，连成一段话。</p>${S.done.length?'':'<p><button data-ln="1">第一次来？先看八小步</button></p>'}
+ const setup=()=>{deck=null;el.innerHTML=`<div class="tr"><div class="tr-w"><h2>抽牌</h2><p>先确定一个问题，再抽牌，并将各牌连贯解读。</p>${S.done.length?'':'<p><button data-ln="1">初次使用，可先阅读入门八节</button></p>'}
   <div class="tr-demo">${[id('p',8),id('c',4),id('w',3)].map((i,k)=>fig(i,0,POS[k])).join('')}</div>
-  <h3>想问哪方面</h3><div class="tr-chips">${Object.keys(TOPIC).map(t=>`<button data-t="${t}" aria-pressed="${t===S.t}">${t}</button>`).join('')}</div>
-  <p class="tr-ask">${S.n===3?TOPIC[S.t][0]:'今天在“'+S.t+'”上，我可以留意什么？'}</p>
-  <h3>抽几张</h3><div class="tr-chips"><button data-n="1" aria-pressed="${S.n===1}">一张，当天提醒</button><button data-n="3" aria-pressed="${S.n===3}">三张，看一件事</button></div>
-  <div class="tr-chips"><button data-rv="1" aria-pressed="${S.rv}">${S.rv?'✓ 会出现倒放的牌':'加上倒放的牌（熟了再开）'}</button></div>
+  <h3>问题类别</h3><div class="tr-chips">${Object.keys(TOPIC).map(t=>`<button data-t="${t}" aria-pressed="${t===S.t}">${TN[t]}</button>`).join('')}</div>
+  <p class="tr-ask">${S.n===3?TOPIC[S.t][0]:'今日在“'+TN[S.t]+'”方面，有哪些事项值得留意？'}</p>
+  <h3>抽牌张数</h3><div class="tr-chips"><button data-n="1" aria-pressed="${S.n===1}">一张：当日参考</button><button data-n="3" aria-pressed="${S.n===3}">三张：分析一件事</button></div>
+  <div class="tr-chips"><button data-rv="1" aria-pressed="${S.rv}">${S.rv?'✓ 已启用逆位':'启用逆位（建议熟悉正位后使用）'}</button></div>
   <button class="tr-go tr-big" data-go="1">洗牌</button>
-  ${S.last?'<button class="tr-big" data-last="1">看上次抽的</button>':''}
-  ${S.log.length?`<details class="tr-more"><summary>我记下的（${S.log.length}）</summary>${S.log.map((d,k)=>`<div class="tr-log"><div class="tr-mini">${d.c.map(c=>face(c.i,c.rev)).join('')}</div><div><p class="tr-k">${esc(d.d||'')}　${d.t}</p><p>${d.p?'打算：'+esc(d.p):'没有写打算'}</p><div class="tr-chips"><button data-lk="${k}" data-v="像" aria-pressed="${d.o==='像'}">后来像</button><button data-lk="${k}" data-v="不像" aria-pressed="${d.o==='不像'}">后来不像</button></div></div></div>`).join('')}</details>`:''}
+  ${S.last?'<button class="tr-big" data-last="1">查看上次结果</button>':''}
+  ${S.log.length?`<details class="tr-more"><summary>记录（${S.log.length}）</summary>${S.log.map((d,k)=>`<div class="tr-log"><div class="tr-mini">${d.c.map(c=>face(c.i,c.rev)).join('')}</div><div><p class="tr-k">${esc(d.d||'')}　${TN[d.t]}</p><p>${d.p?'计划：'+esc(d.p):'未填写计划'}</p><div class="tr-chips"><button data-lk="${k}" data-v="像" aria-pressed="${d.o==='像'}">与后来相符</button><button data-lk="${k}" data-v="不像" aria-pressed="${d.o==='不像'}">与后来不符</button></div></div></div>`).join('')}</details>`:''}
   </div></div>`;G()};
- const pick=()=>{const left=S.n-picks.length;el.innerHTML=`<div class="tr"><div class="tr-w"><h2>${left===S.n?'凭感觉点':'再点'} ${left} 张</h2><p class="tr-ask">${S.n===3?TOPIC[S.t][0]:'今天可以留意什么？'}</p><div class="tr-fan">${deck.slice(0,12).map((c,k)=>{const o=picks.indexOf(k);return `<button data-pk="${k}" ${o>=0?'disabled':''} aria-label="第 ${k+1} 张${o>=0?'，已选':''}">${back()}${o>=0?`<i>${o+1}</i>`:''}</button>`}).join('')}</div><p class="tr-k">牌已经洗乱，点哪张都一样随机。</p></div></div>`};
- const show=()=>{const d=S.last,cs=d.c,one=cs.length===1,c=cs[cur],C=CARDS[c.i],end=cs[cs.length-1],E=CARDS[end.i],t=one?[`${state(c)}。`,c.rev?'逆位，读它不顺的一面':'正位，读它顺着的一面']:posText(c,cur);
-  el.innerHTML=`<div class="tr"><div class="tr-w"><p class="tr-ask">${one?`今天在“${d.t}”上，我可以留意什么？`:TOPIC[d.t][0]}</p>
-  <div class="tr-row ${one?'one':''}">${cs.map((x,k)=>`<button data-c="${k}" aria-pressed="${k===cur}">${face(x.i,x.rev)}<span><small>${one?'今天':POS[k]}</small>${CARDS[x.i].n}${x.rev?'<small>逆位</small>':''}</span></button>`).join('')}</div>
+ const pick=()=>{const left=S.n-picks.length;el.innerHTML=`<div class="tr"><div class="tr-w"><h2>${left===S.n?'请选择':'请再选择'} ${left} 张</h2><p class="tr-ask">${S.n===3?TOPIC[S.t][0]:'今日有哪些事项值得留意？'}</p><div class="tr-fan">${deck.slice(0,12).map((c,k)=>{const o=picks.indexOf(k);return `<button data-pk="${k}" ${o>=0?'disabled':''} aria-label="第 ${k+1} 张${o>=0?'，已选':''}">${back()}${o>=0?`<i>${o+1}</i>`:''}</button>`}).join('')}</div><p class="tr-k">牌序已随机排列，选择任意一张，概率相同。</p></div></div>`};
+ const show=()=>{const d=S.last,cs=d.c,one=cs.length===1,c=cs[cur],C=CARDS[c.i],end=cs[cs.length-1],E=CARDS[end.i],t=one?[`${state(c)}。`,c.rev?'逆位，取牌义受阻的一面':'正位，取牌义顺畅的一面']:posText(c,cur);
+  el.innerHTML=`<div class="tr"><div class="tr-w"><p class="tr-ask">${one?`今日在“${TN[d.t]}”方面，有哪些事项值得留意？`:TOPIC[d.t][0]}</p>
+  <div class="tr-row ${one?'one':''}">${cs.map((x,k)=>`<button data-c="${k}" aria-pressed="${k===cur}">${face(x.i,x.rev)}<span><small>${one?'今日':POS[k]}</small>${CARDS[x.i].n}${x.rev?'<small>逆位</small>':''}</span></button>`).join('')}</div>
   <div class="tr-say"><h3>${one?'':POS[cur]+'：'}${C.n}</h3><p class="tr-kw">${C.kw.join('　')}</p><p>${C.pic}</p><p><b>${t[0]}</b></p><p class="tr-k">依据：${t[1]}。</p>${deep(C)}</div>
-  <div class="tr-sum"><b>连成一段话</b><p>${story(cs,d.t)}</p></div>
+  <div class="tr-sum"><b>综合解读</b><p>${story(cs,d.t)}</p></div>
   ${yesno(todo(end),E.no)}
-  <p>对照一下：${TOPIC[d.t][1]}</p>
-  ${noted?'<p class="tr-ok" role="status">记好了，在抽牌首页可以回头看。</p>':`<label class="tr-lab">我打算做的一件事<input id="tr-plan" maxlength="60" autocomplete="off" placeholder="比如：周三晚上给他打电话"></label><button data-note="1">记下来，过几天回头看</button>`}
-  <div class="tr-nav"><button class="tr-go" data-again="1">重新抽</button></div>
-  <p class="tr-k">牌是随机抽的，没有科学依据能预知将来。拿它换个角度想事情可以，健康、投资和法律上的事请另找懂行的人。</p></div></div>`;G()};
+  <p>对照问题：${TOPIC[d.t][1]}</p>
+  ${noted?'<p class="tr-ok" role="status">已保存，可在抽牌首页查看。</p>':`<label class="tr-lab">计划采取的一项行动<input id="tr-plan" maxlength="60" autocomplete="off" placeholder="例如：周三晚间致电对方"></label><button data-note="1">保存记录，日后对照</button>`}
+  <div class="tr-nav"><button class="tr-go" data-again="1">重新抽牌</button></div>
+  <p class="tr-k">牌由程序随机抽取。塔罗预知未来并无科学依据，仅可作为整理思路的参考；健康、投资与法律问题请咨询专业人士。</p></div></div>`;G()};
  el.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
   if(d.t){S.t=d.t;save(api,S);setup();el.querySelector(`[data-t="${d.t}"]`).focus({preventScroll:true})}
   else if(d.n){S.n=+d.n;save(api,S);setup();el.querySelector(`[data-n="${d.n}"]`).focus({preventScroll:true})}
@@ -73,40 +74,40 @@ function draw(el,api){const S=load(api);let deck=null,picks=[],cur=0,noted=false
   else if(d.again){setup();scrollTo(0,0)}};
  setup()}
 
-// ---- 入门八小步：每步一件事 ----
+// ---- 入门八节 ----
 const three=(a,cap)=>`<div class="tr-three">${a.map((i,k)=>fig(i,0,cap?.[k])).join('')}</div>`;
 const chips=(k,l,v)=>`<div class="tr-chips">${l.map(([a,t])=>`<button data-k="${k}" data-v="${a}" aria-pressed="${String(v)===String(a)}">${t}</button>`).join('')}</div>`;
-const SPOT=[[55,14,'头抬着','只看天，没看路。这是“轻快”，也是“没留神”。'],[17,31,'小包袱','东西带得很少，说明轻装，也说明没多少准备。'],[88,33,'白花','手里拿着白玫瑰，常读作单纯的心意。'],[82,82,'小狗','在脚边跳，可以读成提醒，也可以读成陪伴。'],[45,92,'悬崖边','再走一步就没有路了。新的开始，总有点冒险。']];
-const NUM=['起头','两样东西相对','有了结果的雏形','停稳','起冲突','缓过来','停下想一想','加速或离开','快到头，独自面对','满了，该换一轮'];
+const SPOT=[[55,14,'仰首','视线朝向天空，未注意脚下，既可解作“轻快”，也可解作“疏忽”。'],[17,31,'行囊','携带的物品很少，既表示轻装，也表示准备有限。'],[88,33,'白花','手持白玫瑰，通常解作单纯的心意。'],[82,82,'小狗','在脚旁跃起，可解作提醒，也可解作陪伴。'],[45,92,'悬崖边缘','前方已无道路，表示新的开始带有风险。']];
+const NUM=['开端','对立与平衡','初步成果','稳定','冲突','恢复','停顿与评估','加速或离开','接近终点，独自面对','完成与更替'];
 const STEPS=[
-{t:'一副牌分两堆',s:{g:'m'},v:s=>chips('g',[['m','大牌 22 张'],['x','小牌 56 张']],s.g)+(s.g==='m'?three([0,10,21])+'<p>讲<b>大事</b>：开始、转变、完成。正式名字叫大阿卡那。</p>':three([id('w',2),id('c',2),id('p',2)])+'<p>讲<b>日常</b>：做事、感情、说话、过日子。正式名字叫小阿卡那。</p>'),
- q:['抽到三张都是小牌，多半在说什么？',['日常里能调整的事','一辈子的大转折','今天不该出门'],0,'小牌讲日常，调整一个做法就会有变化。'],
- m:'<p>塔罗在 15 世纪的意大利本来是一种纸牌游戏，拿来占卜的明确记录要到 18 世纪。</p><p>我们用的是 1909 年韦特请史密斯画的那一套，每张小牌都画了故事，最适合初学。更早的马赛牌，小牌大多只画几根杖、几只杯。</p>'},
-{t:'先看图，再背意思',s:{p:0},v:s=>`<div class="tr-spot">${face(0)}${SPOT.map((p,k)=>`<button data-k="p" data-v="${k}" aria-pressed="${k===s.p}" aria-label="${p[2]}" style="left:${p[0]}%;top:${p[1]}%"><i>${k+1}</i></button>`).join('')}</div><p class="tr-tip"><b>${SPOT[s.p][2]}</b>　${SPOT[s.p][3]}</p><p>点图上的数字。五处连起来就是“愚者”：<b>轻快地开始一件没把握的事</b>。</p>`,
- q:['第一次看到一张陌生的牌，先做什么？',['说出图上的人在做什么','马上查好坏','再抽一张盖过去'],0,'先说画面：谁、在哪里、在做什么、表情怎样。意思多半就在画里。'],
- m:'<p>图上每样东西的意思，不是全都有出处。韦特写过悬崖、小狗、花和包袱，但没有逐个规定“代表什么”。上面的读法是现在常见的说法。</p>'},
-{t:'四种花色，四个方面',s:{g:'w'},v:s=>chips('g',SUIT.map(x=>[x[1],x[0]]),s.g)+three([1,6,10].map(k=>id(s.g,k)))+`<p>${{w:'<b>权杖：行动。</b>木杖会发芽，像一股想动手的劲。',c:'<b>圣杯：感情。</b>杯子装水，像心里装的东西。',s:'<b>宝剑：想法和说话。</b>剑能切开，也会伤人。',p:'<b>星币：实际的事。</b>钱、工作、手艺、过日子。'}[s.g]}</p>`,
- q:['抽到两张宝剑，先往哪方面想？',['怎么想、怎么说','钱够不够','谁喜欢谁'],0,'宝剑讲想法和说话。先看是不是想太多，或者话没说清。'],
- m:'<p>四种花色常配四种元素：权杖配火，圣杯配水，宝剑配风，星币配土。这来自 19 世纪末的金色黎明会，多数人这样用，也有少数流派把权杖和宝剑对调。</p>'},
-{t:'数字像一段路',s:{n:1,g:'c'},v:s=>chips('g',SUIT.map(x=>[x[1],x[0]]),s.g)+`<div class="tr-one">${fig(id(s.g,s.n),0)}</div><label class="tr-lab">从一走到十<input type="range" min="1" max="10" value="${s.n}" data-r="n"></label><p class="tr-tip"><b>${s.n}：${NUM[s.n-1]}</b>　${CARDS[id(s.g,s.n)].u}。</p>`,
- q:['五号牌常常在讲什么？',['起冲突','刚刚开始','圆满结束'],0,'四种花色的五号都不太平静。拖动上面的横条，换花色看看。'],
- m:'<p>“数字像一段路”是帮助记忆的现代讲法，韦特的占卜词没有这样统一。遇到对不上的牌，以画面为准。比如圣杯六是温暖的回忆，不必硬套。</p>'},
-{t:'四种人物牌',s:{k:11,g:'w'},v:s=>chips('k',[[11,'侍从'],[12,'骑士'],[13,'王后'],[14,'国王']],s.k)+three(['w','c','s','p'].map(g=>id(g,+s.k)))+`<p>${{11:'<b>侍从：刚开始学。</b>好奇，还不熟。',12:'<b>骑士：正在冲。</b>有劲，有时过头。',13:'<b>王后：会照看。</b>把这方面养好。',14:'<b>国王：能拿主意。</b>把这方面管好。'}[s.k]}</p>`,
- q:['抽到“宝剑骑士”，可以怎么读？',['话说得又快又冲','慢慢攒钱','安静地照顾人'],0,'宝剑是说话和想法，骑士是正在冲，合起来就是又快又直。'],
- m:'<p>人物牌可以读成身边的某个人，也可以读成您自己的一种做法。韦特多半写成某个长相的人，现在更常读成做法。这里用后一种，和性别、年龄都没有关系。</p>'},
-{t:'牌倒过来怎么读',s:{r:0},v:s=>chips('r',[[0,'正着'],[1,'倒过来']],s.r)+`<div class="tr-one">${fig(id('w',10),+s.r)}</div><p class="tr-tip"><b>${+s.r?'逆位：不顺的一面':'正位：顺着的一面'}</b>　${+s.r?CARDS[id('w',10)].x:CARDS[id('w',10)].u}。</p>`,
- q:['抽到逆位，最合适的反应是？',['看看哪里不顺，先理一理','赶紧重抽','当作一定会出事'],0,'逆位不是坏牌，只是提醒这股力气没走顺。'],
- m:'<p>逆位至少有三种读法：意思减弱、走向反面、力气往里收。也有人完全不用逆位。这个工具统一读成“不顺的一面”，刚学时可以先不开。</p><p>有些牌本来就难受，比如宝剑十，不少人把它的逆位读成“正在好转”。韦特也写了“好处，但不长久”。</p>'},
-{t:'问题怎么问',s:{i:0},v:s=>{const Q=[['他会回来吗？','我和他之间卡在哪里，我可以先做什么？','把“别人会不会”换成“我能做什么”。'],['我能考上吗？','复习现在卡在哪里，这周先补哪一块？','把“能不能”换成“这周做什么”。'],['该不该辞职？','留下和离开，各要先弄清楚什么？','牌不能替您决定，但能帮您列出要查的事。']][s.i];return chips('i',[[0,'感情'],[1,'考试'],[2,'工作']],s.i)+`<div class="tr-qa"><p><small>难读的问法</small>${Q[0]}</p><p class="on"><small>好读的问法</small>${Q[1]}</p></div><p>${Q[2]}</p>`},
- q:['哪个问题最适合拿来抽牌？',['这周我可以怎么和同事说清分工？','我什么时候发财？','我身体有没有毛病？'],0,'问自己能做的事。身体不舒服请看医生，牌看不出来。'],
- m:'<p>健康、投资、官司，不适合用牌来定。替不在场的人抽牌，也只能看到您自己的想法。</p><p>同一个问题不要一天抽很多次。先照着做几天，再回头看。</p>'},
-{t:'同一张牌，换个位置',s:{p:0},v:s=>{const c={i:id('w',8),rev:false},t=posText(c,+s.p);return `<div class="tr-one">${fig(c.i,0)}</div>`+chips('p',POS.map((x,k)=>[k,x]),s.p)+`<p class="tr-tip"><b>${PD[s.p]}</b><br>${t[0]}</p><p>牌没变，位置变了，读出来就不一样。</p>`},
- q:['一张好看的牌落在“卡点”，怎么读？',['看它用过头会怎样','当作没有卡点','换一张'],0,'再好的力气，用过头也会变成麻烦。'],
- m:'<p>“现状、卡点、可以怎么做”是现代常用的三张摆法，不是古法。韦特书里最有名的是十张的凯尔特十字，位置依次是：现在的情形、阻碍、目标、根基、刚过去的、快要来的、自己、环境、希望或担心、结果。熟了三张，再学十张。</p>'}];
+{t:'大牌与小牌',s:{g:'m'},v:s=>chips('g',[['m','大牌 22 张'],['x','小牌 56 张']],s.g)+(s.g==='m'?three([0,10,21])+'<p>表示<b>重大主题</b>，如开始、转变、完成。正式名称为大阿卡那。</p>':three([id('w',2),id('c',2),id('p',2)])+'<p>表示<b>日常事务</b>，如行动、感情、沟通与生计。正式名称为小阿卡那。</p>'),
+ q:['三张均为小牌时，通常表示什么？',['日常中可以调整的事项','影响一生的重大转折','当日应当避免外出'],0,'小牌对应日常事务，调整某一做法即可带来变化。'],
+ m:'<p>塔罗在 15 世纪的意大利原为纸牌游戏，用于占卜的明确记录始见于 18 世纪。</p><p>本工具采用 1909 年由韦特设计、史密斯绘制的版本，其中每张小牌均有情景画面，便于初学。较早的马赛牌，小牌大多只绘花色与数目。</p>'},
+{t:'先观察画面，再记忆牌义',s:{p:0},v:s=>`<div class="tr-spot">${face(0)}${SPOT.map((p,k)=>`<button data-k="p" data-v="${k}" aria-pressed="${k===s.p}" aria-label="${p[2]}" style="left:${p[0]}%;top:${p[1]}%"><i>${k+1}</i></button>`).join('')}</div><p class="tr-tip"><b>${SPOT[s.p][2]}</b>　${SPOT[s.p][3]}</p><p>点击图中数字查看说明。五处细节合起来，即为“愚者”的含义：<b>以轻快的心态开始一件尚无把握的事</b>。</p>`,
+ q:['初次见到一张陌生的牌，应首先做什么？',['描述图中人物的动作','立即查阅含义的好坏','再抽一张作为替代'],0,'先描述画面：人物、地点、动作与神情。牌义大多由画面而来。'],
+ m:'<p>图中各元素的含义并非全部有出处。韦特提及悬崖、小狗、花与行囊，但没有逐一规定其象征意义。上述读法为现代常见的解释。</p>'},
+{t:'四种花色与对应方面',s:{g:'w'},v:s=>chips('g',SUIT.map(x=>[x[1],x[0]]),s.g)+three([1,6,10].map(k=>id(s.g,k)))+`<p>${{w:'<b>权杖：行动。</b>木杖萌发新叶，表示行动的意愿。',c:'<b>圣杯：感情。</b>杯用于盛水，表示内心的感受。',s:'<b>宝剑：思维与表达。</b>剑可以分割，也可以伤人。',p:'<b>星币：实际事务。</b>包括钱财、工作、技艺与生计。'}[s.g]}</p>`,
+ q:['抽到两张宝剑，应首先考虑哪一方面？',['思维与表达','收入与支出','双方的感情'],0,'宝剑对应思维与表达，可先检查是否思虑过多，或表述不清。'],
+ m:'<p>四种花色常与四种元素对应：权杖为火，圣杯为水，宝剑为风，星币为土。这一对应出自 19 世纪末的金色黎明会，现为多数人采用。</p>'},
+{t:'数字的阶段含义',s:{n:1,g:'c'},v:s=>chips('g',SUIT.map(x=>[x[1],x[0]]),s.g)+`<div class="tr-one">${fig(id(s.g,s.n),0)}</div><label class="tr-lab">数字一至十<input type="range" min="1" max="10" value="${s.n}" data-r="n"></label><p class="tr-tip"><b>${s.n}：${NUM[s.n-1]}</b>　${CARDS[id(s.g,s.n)].u}。</p>`,
+ q:['数字五的牌通常表示什么？',['冲突','开端','圆满结束'],0,'四种花色的数字五均带有不安定的成分。可拖动上方滑块，并切换花色进行比较。'],
+ m:'<p>以数字表示阶段，是便于记忆的现代讲法，韦特的占卜义并没有如此统一。两者不一致时，以画面为准。例如圣杯六表示温暖的回忆，无需套用数字含义。</p>'},
+{t:'四种人物牌',s:{k:11,g:'w'},v:s=>chips('k',[[11,'侍从'],[12,'骑士'],[13,'王后'],[14,'国王']],s.k)+three(['w','c','s','p'].map(g=>id(g,+s.k)))+`<p>${{11:'<b>侍从：初学阶段。</b>具有好奇心，经验尚浅。',12:'<b>骑士：行动阶段。</b>富有动力，有时失之过急。',13:'<b>王后：照料与维护。</b>使该方面得到滋养。',14:'<b>国王：决断与管理。</b>使该方面保持秩序。'}[s.k]}</p>`,
+ q:['“宝剑骑士”可以如何解读？',['言辞迅速而尖锐','逐步积累钱财','安静地照顾他人'],0,'宝剑对应思维与表达，骑士对应行动阶段，两者结合，表示迅速而直接的表达。'],
+ m:'<p>人物牌可以解作身边的某个人，也可以解作本人的一种处事方式。韦特多描述为具有某种外貌的人物，现代读法多解作处事方式。本工具采用后者，与性别、年龄无关。</p>'},
+{t:'逆位的读法',s:{r:0},v:s=>chips('r',[[0,'正位'],[1,'逆位']],s.r)+`<div class="tr-one">${fig(id('w',10),+s.r)}</div><p class="tr-tip"><b>${+s.r?'逆位：受阻的一面':'正位：顺畅的一面'}</b>　${+s.r?CARDS[id('w',10)].x:CARDS[id('w',10)].u}。</p>`,
+ q:['抽到逆位时，较为适当的处理是什么？',['检查受阻之处，并先行处理','立即重新抽牌','视为必然发生不利的事'],0,'逆位不等于负面，仅提示牌义未能顺畅发挥。'],
+ m:'<p>逆位至少有三种读法：含义减弱、转向反面、作用转向内在。也有人完全不采用逆位。本工具统一解作“受阻的一面”，初学时可以暂不启用。</p><p>韦特书中多数牌列有逆位含义，圣杯二例外：占卜义正文没有列出，仅在补充牌义中写有“激情”。</p><p>部分牌的正位含义已较为沉重，例如宝剑十，不少人将其逆位解作“逐步好转”。韦特则写作“益处”，但并不长久。</p>'},
+{t:'提问的方法',s:{i:0},v:s=>{const Q=[['对方会回来吗？','双方关系的阻碍何在，我可以先采取什么行动？','将“他人是否会”改为“自己可以做什么”。'],['我能否通过考试？','复习的阻碍何在，本周应先补习哪一部分？','将“能否”改为“本周的行动”。'],['是否应当辞职？','留任与离职，各需先查明哪些情况？','牌不能代替本人作决定，但有助于列出需要查明的事项。']][s.i];return chips('i',[[0,'感情'],[1,'考试'],[2,'工作']],s.i)+`<div class="tr-qa"><p><small>难以解读的提问</small>${Q[0]}</p><p class="on"><small>便于解读的提问</small>${Q[1]}</p></div><p>${Q[2]}</p>`},
+ q:['下列哪个问题适合用于抽牌？',['本周如何与同事明确分工？','我何时能够致富？','我的身体是否患病？'],0,'提问应针对自己可以采取的行动。身体不适请就医，塔罗无法用于诊断。'],
+ m:'<p>健康、投资与诉讼不适合以塔罗决定。为不在场的人抽牌，所得也只反映提问者自身的看法。</p><p>同一问题不建议在一日之内反复抽取。可先按结果实行数日，再作对照。</p>'},
+{t:'牌位对牌义的影响',s:{p:0},v:s=>{const c={i:id('w',8),rev:false},t=posText(c,+s.p);return `<div class="tr-one">${fig(c.i,0)}</div>`+chips('p',POS.map((x,k)=>[k,x]),s.p)+`<p class="tr-tip"><b>${PD[s.p]}</b><br>${t[0]}</p><p>同一张牌处于不同位置，解读的角度随之改变。</p>`},
+ q:['含义积极的牌位于“阻碍”时，应如何解读？',['考察其过度时的影响','视为没有阻碍','更换一张牌'],0,'积极的因素一旦过度，也可能成为阻碍。'],
+ m:'<p>“现状、阻碍、建议方向”是现代常用的三张牌阵，并非古法。韦特书中最著名的是十张的凯尔特十字，各位置依次为：当前情形、阻碍、目标、根基、过去的影响、将来的影响、本人、环境、希望或忧虑、结果。建议熟悉三张牌阵之后再学习。</p>'}];
 function learn(el,api){const S=load(api);let at=null,st=null,ans=null,ord=null;
- const list=()=>{const n=STEPS.findIndex((_,i)=>!S.done.includes(i));el.innerHTML=`<div class="tr"><div class="tr-w"><h2>八小步，学会读牌</h2><p>每步只讲一件事，点一点，再答一题。</p><ol class="tr-list">${STEPS.map((x,i)=>`<li><button data-s="${i}" class="${i===n?'nx':''}"><b>${S.done.includes(i)?'✓':i+1}</b>${x.t}</button></li>`).join('')}</ol></div></div>`};
- const step=()=>{const x=STEPS[at],ok=ans!==null;el.innerHTML=`<div class="tr"><div class="tr-w tr-nar"><p><button class="tr-lk" data-s="list">全部八步</button>　第 ${at+1} 步</p><h2>${x.t}</h2>${x.v(st)}<details class="tr-more"><summary>想深入一点</summary>${x.m}</details>
-  <div class="tr-quiz"><h3>${x.q[0]}</h3><div class="tr-opts">${ord.map(k=>`<button data-a="${k}" ${ok?'disabled':''} class="${ok?k===x.q[2]?'ok':k===ans?'no':'':''}">${x.q[1][k]}</button>`).join('')}</div><div aria-live="polite">${ok?`<p><b>${ans===x.q[2]?'答对了。':'再想想。'}</b>${x.q[3]}</p><button class="tr-go" data-s="${at<STEPS.length-1?at+1:'end'}">${at<STEPS.length-1?'下一步：'+STEPS[at+1].t:'看完整的例子'}</button>`:''}</div></div></div></div>`;api.gloss?.(el)};
+ const list=()=>{const n=STEPS.findIndex((_,i)=>!S.done.includes(i));el.innerHTML=`<div class="tr"><div class="tr-w"><h2>入门八节</h2><p>每节讲解一个要点，并附一道练习题。</p><ol class="tr-list">${STEPS.map((x,i)=>`<li><button data-s="${i}" class="${i===n?'nx':''}"><b>${S.done.includes(i)?'✓':i+1}</b>${x.t}</button></li>`).join('')}</ol></div></div>`};
+ const step=()=>{const x=STEPS[at],ok=ans!==null;el.innerHTML=`<div class="tr"><div class="tr-w tr-nar"><p><button class="tr-lk" data-s="list">全部八节</button>　第 ${at+1} 节</p><h2>${x.t}</h2>${x.v(st)}<details class="tr-more"><summary>补充说明</summary>${x.m}</details>
+  <div class="tr-quiz"><h3>${x.q[0]}</h3><div class="tr-opts">${ord.map(k=>`<button data-a="${k}" ${ok?'disabled':''} class="${ok?k===x.q[2]?'ok':k===ans?'no':'':''}">${x.q[1][k]}</button>`).join('')}</div><div aria-live="polite">${ok?`<p><b>${ans===x.q[2]?'回答正确。':'回答有误。'}</b>${x.q[3]}</p><button class="tr-go" data-s="${at<STEPS.length-1?at+1:'end'}">${at<STEPS.length-1?'下一节：'+STEPS[at+1].t:'阅读完整示例'}</button>`:''}</div></div></div></div>`;api.gloss?.(el)};
  el.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
   if(d.s==='list'){at=null;list();scrollTo(0,0)}else if(d.s==='end')location.hash='tarot-cases';
   else if(d.s){at=+d.s;st={...STEPS[at].s};ans=null;ord=shuf([0,1,2]);step();scrollTo(0,0)}
@@ -115,52 +116,52 @@ function learn(el,api){const S=load(api);let at=null,st=null,ans=null,ord=null;
  el.oninput=e=>{const k=e.target.dataset.r;if(!k)return;st[k]=+e.target.value;const c=id(st.g,st.n);el.querySelector('.tr-one').innerHTML=fig(c,0);el.querySelector('.tr-tip').innerHTML=`<b>${st.n}：${NUM[st.n-1]}</b>　${CARDS[c].u}。`};
  list()}
 
-// ---- 例子：从问题到回头看 ----
+// ---- 示例：从提问到对照 ----
 const EX=[
-{t:'要不要换工作',who:'小林，做设计三年，最近老想辞职。',q0:'我该不该辞职？',q1:'换工作这件事现在怎样，卡在哪里，我可以怎么做？',
+{t:'是否更换工作',who:'小林从事设计三年，近期多次考虑辞职。',q0:'我是否应当辞职？',q1:'更换工作一事现状如何，阻碍何在，可以采取什么行动？',
  c:[{i:id('p',8)},{i:id('c',4)},{i:id('w',3)}],
- see:['有人低着头，一枚一枚地刻。小林一直在埋头练手艺。','有人抱着手，没看见递来的杯子。小林觉得没意思，也没留意新的可能。','有人站到高处，看船开出去。先往外看，先放消息。'],
- link:['低头刻，低头坐，第三张终于<b>抬头看远处</b>。三张图的人，视线在变。','星币是工作，圣杯是心情，权杖是行动：<b>手艺没问题，是心情发闷，要用行动来解</b>。','三张都是小牌，说的是可以调整的事，还不到非走不可。'],
- say:'小林的手艺是扎实的，这几年没有白做。发闷是因为一直低头，外面递来什么都没看见。所以现在要做的不是马上辞职，而是先抬头看一圈：外面有哪些船，要什么样的人。看清了，再决定走不走。',
- y:'这周约一位在目标公司工作的人聊二十分钟，只问三个问题：每天做什么、最缺什么人、最烦什么',n:'这周不递辞呈，也不在半夜刷招聘消息',
- alt:'圣杯四也有人读成“该休息了”。如果小林已经连着加班两个月，这种读法更贴切，第一步就变成先休两天。',
- back:'两周后回头看：聊过了吗？听完以后，更想走还是更想留？写一句就够。'},
-{t:'和朋友冷下来了',who:'小周和好朋友三个星期没说话。',q0:'她还把我当朋友吗？',q1:'我们之间现在怎样，卡在哪里，我可以怎么做？',
+ see:['工匠低头逐一雕刻星币，对应小林长期专注于磨炼技艺。','青年抱臂而坐，未注意递来的杯子，对应小林缺乏兴趣，也未留意新的可能。','男子立于高处目送船只远航，对应先了解外界情况，并放出求职的意向。'],
+ link:['前两张的人物均低头，第三张的人物<b>望向远处</b>，视线由内转向外。','星币对应工作，圣杯对应感受，权杖对应行动：<b>技艺并无问题，倦怠来自感受，需要以行动改善</b>。','三张均为小牌，所涉为可以调整的事项，尚未到必须离职的程度。'],
+ say:'小林技艺扎实，数年的积累具有价值。倦怠的原因在于长期专注于手头工作，未留意外部的机会。因此，当前的首要行动并非立即辞职，而是先了解外部职位及其要求，掌握情况之后再决定去留。',
+ y:'本周约请一位在目标公司任职的人交谈二十分钟，询问三个问题：日常工作内容、最缺少的人才、最常遇到的困难',n:'本周提交辞呈，或在深夜浏览招聘信息',
+ alt:'圣杯四也可解作“需要休息”。若小林已连续加班两个月，这一读法更为贴切，首要行动则改为先休息两日。',
+ back:'两周后对照：是否已经交谈？交谈之后，更倾向于离职还是留任？以一句话记录即可。'},
+{t:'与朋友关系疏远',who:'小周与好友已三周没有联系。',q0:'对方是否仍视我为朋友？',q1:'双方关系现状如何，阻碍何在，可以采取什么行动？',
  c:[{i:id('s',2)},{i:id('c',5)},{i:id('c',11)}],
- see:['蒙着眼，两把剑挡在胸前。两个人都在等，谁也不先开口。','盯着倒掉的三只杯，没看见身后两只。小周反复想那次吵架。','杯里探出一条鱼，年轻人好奇地看着。用一句轻轻的问候开头。'],
- link:['第一张蒙着眼，第二张低着头，第三张<b>看着对方</b>。变化就在“肯不肯看”。','后两张都是圣杯：<b>难处和办法都在感情里</b>，不用讲道理分输赢。','杯子从“倒掉的”变成“端在手里的”，说明还有东西可以递过去。'],
- say:'现在的安静，是两个人都在防着，不等于没有感情。小周卡在反复看那次吵架，忘了这些年剩下的东西。先不急着分对错，用一句小小的问候把杯子递过去，让对方有机会接。',
- y:'今天发一句只问近况的话，比如“你上次说的那个考试，考完了吗？”',n:'第一句不提吵架，也不写长消息解释',
- alt:'宝剑二在韦特书里偏向“武装中的和睦”。照这个读法，两个人是有默契地先冷一冷，那就可以再等几天，不算坏事。',
- back:'对方回了什么？没有回也记下来。牌看不到她的想法，只有她自己知道。'},
-{t:'抽到“死神”怎么办',who:'阿清开了一年的小网店，越做越累。',q0:'网店会不会倒闭？',q1:'网店现在怎样，卡在哪里，我可以怎么做？',
+ see:['女子蒙眼，双剑交叉于胸前，对应双方均在等待对方先开口。','人物注视倾倒的三只杯，未见身后的两只，对应小周反复回想那次争吵。','一条鱼自杯中探出，青年好奇地与其相视，对应以温和的问候重新开始。'],
+ link:['第一张的人物蒙眼，第二张低头，第三张<b>注视对方</b>，变化在于是否愿意正视。','后两张均为圣杯：<b>阻碍与建议同属感情方面</b>，无需以争论分出胜负。','杯子由倾倒变为持于手中，表示双方仍有可以延续的情谊。'],
+ say:'目前的沉默源于双方的戒备，并不等于感情消失。小周的阻碍在于反复回想争吵，忽视了多年情谊中仍然留存的部分。建议暂不追究对错，先以简短的问候恢复联系，使对方便于回应。',
+ y:'当日发送一句只询问近况的话，例如“你上次提到的考试，结束了吗？”',n:'在第一句中提及争吵，或以长篇信息作解释',
+ alt:'韦特将宝剑二解释为“武装中的和睦”。依此读法，双方是以默契暂时保持距离，可以再等待数日，并非关系恶化。',
+ back:'记录对方的回应，没有回应也应记录。塔罗无法得知对方的想法，只有对方本人知道。'},
+{t:'如何解读“死神”',who:'阿清经营网店一年，日益疲惫。',q0:'网店会倒闭吗？',q1:'网店现状如何，阻碍何在，可以采取什么行动？',
  c:[{i:id('w',10),rev:true},{i:13},{i:14}],
- see:['抱着十根木杖的人倒过来了，担子在往下掉。阿清其实已经扛不动。','白马往前走，远处太阳在升。旧的一段该结束了，阿清却不肯放。','天使把水在两只杯子间慢慢倒。一点一点调，不用一刀切。'],
- link:['从“抱得太多”到“放下”再到“调匀”，<b>三张是一条线</b>。','后两张是大牌：<b>这不只是累，是做法该换了</b>。','死神落在“卡点”，读的是“不肯结束”，不是有人会出事。'],
- say:'阿清现在的累，是因为一个人扛着所有事，已经有几件在往下掉。真正卡住的，是有一段明明该结束却舍不得。不需要整个关掉，先停掉最不划算的那一块，把省下来的力气匀给还想做的部分。',
- y:'列出所有商品，停掉最费时间又最少人买的三样，并在店里写明',n:'不要再为这三样进货，也不要今晚就决定关店',
- alt:'有人会把权杖十逆位读成“正在卸下担子”，是好转。那么故事就是：阿清已经开始放了，只是心里还没承认。两种读法，下一步都一样。',
- back:'一个月后比一比：少了三样，每天多出多少时间？这段时间用在哪里了？'}];
-const EN=['问题','抽到','看图','找联系','连成一段话','回头看'];
+ see:['抱持十根木杖的人物呈倒置，对应阿清的负担已超出能力。','白马前行，远处旭日初升，对应某一阶段应当结束，而阿清尚未接受。','天使在两杯之间缓缓倾注，对应逐步调整，无需一次全部改变。'],
+ link:['由“负担过重”至“结束”再至“调和”，<b>三张构成连续的过程</b>。','后两张为大牌：<b>问题不限于疲劳，经营方式也需要调整</b>。','死神位于“阻碍”，所指为“未能结束”，并不表示有人遭遇不幸。'],
+ say:'阿清的疲惫源于独自承担全部事务，部分工作已难以维持。真正的阻碍在于应当结束的部分迟迟未予结束。网店无需全部关闭，可先停止收益最低的部分，将节省的时间用于希望继续的部分。',
+ y:'列出全部商品，停售最耗费时间而销量最低的三种，并在店内公告',n:'继续为这三种商品进货，或当晚决定关店',
+ alt:'也有人将权杖十逆位解作“正在卸下负担”，即情况好转。依此读法，阿清已经开始放下部分工作，只是尚未承认。两种读法所得的下一项行动相同。',
+ back:'一个月后对照：停售三种商品之后，每日节省多少时间？这些时间用于何处？'}];
+const EN=['提问','抽牌','观察画面','寻找关联','综合解读','事后对照'];
 function cases(el,api){let k=0,s=0;
  const render=()=>{const x=EX[k],row=`<div class="tr-row">${x.c.map((c,i)=>`<div>${face(c.i,c.rev)}<span><small>${POS[i]}</small>${CARDS[c.i].n}${c.rev?'<small>逆位</small>':''}</span></div>`).join('')}</div>`;
-  const body=[()=>`<p>${x.who}</p><div class="tr-qa"><p><small>一开始想问</small>${x.q0}</p><p class="on"><small>改成</small>${x.q1}</p></div><p>改过以后，答案里才有自己能做的事。</p>`,
-   ()=>`${row}<p>三个位置先定好，再抽牌。抽完不换，也不补抽。</p>`,
+  const body=[()=>`<p>${x.who}</p><div class="tr-qa"><p><small>最初的提问</small>${x.q0}</p><p class="on"><small>修改后的提问</small>${x.q1}</p></div><p>修改之后，解读才能指向本人可以采取的行动。</p>`,
+   ()=>`${row}<p>先确定三个位置的含义，再抽牌。抽取之后不更换，也不补抽。</p>`,
    ()=>x.c.map((c,i)=>`<div class="tr-see"><div>${face(c.i,c.rev)}</div><div><small>${POS[i]}</small><h3>${CARDS[c.i].n}${c.rev?'（逆位）':''}</h3><p>${x.see[i]}</p></div></div>`).join(''),
    ()=>`${row}<ul class="tr-ul">${x.link.map(l=>`<li>${l}</li>`).join('')}</ul>`,
-   ()=>`${row}<div class="tr-sum"><p>${x.say}</p></div>${yesno(x.y,x.n)}<details class="tr-more"><summary>换一种读法</summary><p>${x.alt}</p></details>`,
-   ()=>`<div class="tr-sum"><p>${x.back}</p></div><p>记下像的，也记下不像的。只记得说中的那几次，会越来越信，却没有学到东西。</p><button class="tr-go tr-big" data-go="1">我也抽一次</button>`][s]();
-  el.innerHTML=`<div class="tr"><div class="tr-w tr-nar"><h2>完整的例子</h2><div class="tr-chips">${EX.map((y,i)=>`<button data-x="${i}" aria-pressed="${i===k}">${y.t}</button>`).join('')}</div><p class="tr-k">人物是编的，牌是特意选来讲解的。</p>
-  <div class="tr-dots" role="group" aria-label="步骤">${EN.map((t,i)=>`<button data-st="${i}" aria-current="${i===s}" aria-label="第 ${i+1} 步，${t}">${i+1}</button>`).join('')}</div><h3 class="tr-h">${s+1}. ${EN[s]}</h3>${body}
-  <div class="tr-nav">${s?`<button data-st="${s-1}">上一步</button>`:'<span></span>'}${s<5?`<button class="tr-go" data-st="${s+1}">下一步：${EN[s+1]}</button>`:k<EX.length-1?`<button data-x="${k+1}">下一个例子</button>`:''}</div></div></div>`;api.gloss?.(el)};
+   ()=>`${row}<div class="tr-sum"><p>${x.say}</p></div>${yesno(x.y,x.n)}<details class="tr-more"><summary>另一种读法</summary><p>${x.alt}</p></details>`,
+   ()=>`<div class="tr-sum"><p>${x.back}</p></div><p>相符与不符之处均应记录。若只记住相符的结果，会高估解读的准确程度。</p><button class="tr-go tr-big" data-go="1">开始抽牌</button>`][s]();
+  el.innerHTML=`<div class="tr"><div class="tr-w tr-nar"><h2>完整示例</h2><div class="tr-chips">${EX.map((y,i)=>`<button data-x="${i}" aria-pressed="${i===k}">${y.t}</button>`).join('')}</div><p class="tr-k">人物为虚构，牌面经过选定，仅用于说明读法。</p>
+  <div class="tr-dots" role="group" aria-label="小节">${EN.map((t,i)=>`<button data-st="${i}" aria-current="${i===s}" aria-label="第 ${i+1} 节，${t}">${i+1}</button>`).join('')}</div><h3 class="tr-h">${s+1}. ${EN[s]}</h3>${body}
+  <div class="tr-nav">${s?`<button data-st="${s-1}">上一项</button>`:'<span></span>'}${s<5?`<button class="tr-go" data-st="${s+1}">下一项：${EN[s+1]}</button>`:k<EX.length-1?`<button data-x="${k+1}">下一个示例</button>`:''}</div></div></div>`;api.gloss?.(el)};
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.go){location.hash='tarot-draw';return}if(d.x){k=+d.x;s=0}else if(d.st)s=+d.st;else return;render();scrollTo(0,0)};
  render()}
 
 // ---- 牌库 ----
 function lib(el,api){let g='m',cur=null,rev=false;
  const list=()=>{el.innerHTML=`<div class="tr"><div class="tr-w"><h2>78 张牌</h2>${chips('g',[['m','大牌'],...SUIT.map(x=>[x[1],x[0]])],g)}<div class="tr-grid">${CARDS.filter(c=>c.g===g).map(c=>`<button data-c="${c.i}">${face(c.i)}<b>${c.n}</b><small>${c.kw[0]}</small></button>`).join('')}</div>
-  <details class="tr-more"><summary>图和牌义的出处</summary><p>牌面由帕梅拉·科尔曼·史密斯绘制，1909 年在伦敦出版，画家 1951 年去世。在美国，以及保护期为作者去世后 70 年的国家和地区（如英国），已属公版。这里用的是 1909 年老版的扫描图，不是 1971 年重新上色的版本。</p><p>韦特的牌义出自他 1910 年的书，也是公版。白话读法和“做、不做”是按现在通行的讲法改写的，每张牌的“想深入一点”里都写了韦特原来怎么说。</p></details></div></div>`;api.gloss?.(el)};
- const one=()=>{const c=CARDS[cur],a=CARDS.filter(x=>x.g===g),p=a.indexOf(c);el.innerHTML=`<div class="tr"><div class="tr-w"><p><button class="tr-lk" data-l="1">全部${g==='m'?'大牌':SUIT.find(x=>x[1]===g)[0]}</button></p><div class="tr-det"><div class="tr-one">${face(cur,rev)}<button data-r="1" aria-pressed="${rev}">${rev?'转回正着':'倒过来看'}</button></div><div><h2>${c.n}${g==='m'?` <small>第 ${c.k} 号</small>`:''}</h2><p class="tr-kw">${c.kw.join('　')}</p><p><small>图上</small>${c.pic}</p><p><small>${rev?'逆位，不顺的时候':'正位，顺着的时候'}</small><b>${rev?c.x:c.u}。</b></p>${yesno(rev?c.fix:c.yes,c.no)}${deep(c)}</div></div>
+  <details class="tr-more"><summary>牌面与牌义的出处</summary><p>牌面由帕梅拉·科尔曼·史密斯绘制，1909 年在伦敦出版，画家 1951 年去世。在美国，以及保护期为作者去世后 70 年的国家和地区（如英国），已属公版。本工具采用 1909 年早期版本的扫描图，而非 1971 年重新上色的版本。</p><p>韦特的牌义出自其 1910 年的著作，同属公版。释义、“建议”与“避免”由本工具依现代通行读法写成，没有单一出处；每张牌的“补充说明”列有韦特的原义与英文原文。</p></details></div></div>`;api.gloss?.(el)};
+ const one=()=>{const c=CARDS[cur],a=CARDS.filter(x=>x.g===g),p=a.indexOf(c);el.innerHTML=`<div class="tr"><div class="tr-w"><p><button class="tr-lk" data-l="1">全部${g==='m'?'大牌':SUIT.find(x=>x[1]===g)[0]}</button></p><div class="tr-det"><div class="tr-one">${face(cur,rev)}<button data-r="1" aria-pressed="${rev}">${rev?'查看正位':'查看逆位'}</button></div><div><h2>${c.n}${g==='m'?` <small>第 ${c.k} 号</small>`:''}</h2><p class="tr-kw">${c.kw.join('　')}</p><p><small>画面</small>${c.pic}</p><p><small>${rev?'逆位，受阻的一面':'正位，顺畅的一面'}</small><b>${rev?c.x:c.u}。</b></p>${yesno(rev?c.fix:c.yes,c.no)}${deep(c)}</div></div>
   <div class="tr-nav">${p?`<button data-c="${a[p-1].i}">${a[p-1].n}</button>`:'<span></span>'}${p<a.length-1?`<button data-c="${a[p+1].i}">${a[p+1].n}</button>`:''}</div></div></div>`;api.gloss?.(el)};
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.k){g=d.v;list();el.querySelector(`[data-v="${g}"]`).focus({preventScroll:true})}
@@ -175,34 +176,35 @@ function quiz(el,api){let q,n=0,ok=0;
  const next=()=>{const c=CARDS[shuf([...Array(78).keys()])[0]],t=n%3,o=t===2?null:shuf([c,...others(c,x=>x.kw[0])]);q={c,t,o,p:null};
   if(t===2)q.o=shuf(['w','c','s','p',...(c.g==='m'?['m']:[])]).filter((g,i,a)=>c.g!=='m'||g==='m'||a.filter(x=>x!=='m').indexOf(g)<3);render()};
  const render=()=>{const{c,t,o,p}=q,d=p!==null,cl=v=>d?v===(t===2?c.g:c.i)?'ok':v===p?'no':'':'';
-  const T={m:'大方向',w:'行动',c:'感情',s:'想法和说话',p:'实际的事'};
-  el.innerHTML=`<div class="tr"><div class="tr-w tr-nar"><h2>${t===0?'这张牌在说什么？':t===1?`哪一张在说“${c.kw[0]}”？`:'这张牌落在哪方面？'}</h2>${t===1?'':`<div class="tr-one">${face(c.i)}</div>`}
+  const T={m:'重大主题',w:'行动',c:'感情',s:'思维与表达',p:'实际事务'};
+  el.innerHTML=`<div class="tr"><div class="tr-w tr-nar"><h2>${t===0?'此牌的主要含义是什么？':t===1?`哪一张牌表示“${c.kw[0]}”？`:'此牌对应哪一方面？'}</h2>${t===1?'':`<div class="tr-one">${face(c.i)}</div>`}
   <div class="tr-opts ${t===1?'pics':''}">${o.map((x,i)=>t===2?`<button data-a="${x}" ${d?'disabled':''} class="${cl(x)}">${T[x]}</button>`:`<button data-a="${x.i}" ${d?'disabled':''} class="${cl(x.i)}" ${t===1&&!d?`aria-label="第 ${i+1} 张"`:''}>${t===1?face(x.i)+(d?`<span>${x.n}</span>`:''):x.kw[0]}</button>`).join('')}</div>
-  <div aria-live="polite">${d?`<p><b>${p===(t===2?c.g:c.i)?'答对了。':'再看看图。'}</b>${c.n}：${c.pic}说的是${c.kw.join('、')}。</p><button class="tr-go tr-big" data-nx="1">下一题</button>`:''}</div><p class="tr-k">${n?`答了 ${n} 题，对了 ${ok} 题。`:'先看图上的人在做什么，再选。'}</p></div></div>`;api.gloss?.(el)};
+  <div aria-live="polite">${d?`<p><b>${p===(t===2?c.g:c.i)?'回答正确。':'回答有误。'}</b>${c.n}：${c.pic}主要含义为${c.kw.join('、')}。</p><button class="tr-go tr-big" data-nx="1">下一题</button>`:''}</div><p class="tr-k">${n?`已答 ${n} 题，答对 ${ok} 题。`:'请先观察图中人物的动作，再作选择。'}</p></div></div>`;api.gloss?.(el)};
  el.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.nx){next();scrollTo(0,0);return}if(b.dataset.a){q.p=q.t===2?b.dataset.a:+b.dataset.a;n++;if(q.p===(q.t===2?q.c.g:q.c.i))ok++;render()}};
  next()}
 
 const terms=[
-{w:'塔罗',a:['塔罗牌'],d:'一副 78 张、画着人物和故事的牌。',m:'15 世纪在意大利是纸牌游戏，18 世纪以后才普遍拿来占卜。'},
-{w:'大阿卡那',a:['大牌'],d:'22 张有名字的牌，比如愚者、太阳，讲比较大的主题。',m:'“阿卡那”是秘密的意思，不用记，叫大牌就行。'},
-{w:'小阿卡那',a:['小牌'],d:'56 张分四种花色的牌，讲日常的事。'},
-{w:'花色',d:'小牌的四个种类：权杖、圣杯、宝剑、星币。',m:'和扑克的黑桃、红心、方块、梅花是同一个道理。'},
-{w:'权杖',d:'画着木杖的一组牌，讲行动、干劲和想做的事。'},
-{w:'圣杯',d:'画着杯子的一组牌，讲感情和人与人的关系。'},
-{w:'宝剑',d:'画着剑的一组牌，讲想法、说话和做判断。'},
-{w:'星币',a:['钱币','五角星'],d:'画着圆形星星的一组牌，讲钱、工作、手艺和过日子。'},
-{w:'王牌',a:['首牌'],d:'每种花色的第一张，图上是一只手从云里伸出来，讲起头。',m:'英文是 Ace，所以也有人写成“圣杯 Ace”。'},
-{w:'人物牌',a:['宫廷牌'],d:'侍从、骑士、王后、国王，每种花色四张，一共 16 张。',m:'可以读成某个人，也可以读成一种做法。'},
-{w:'侍从',d:'人物牌的第一级，像刚开始学的人，好奇但还不熟。'},
-{w:'正位',d:'抽出来是正着的牌，读它顺着的一面。'},
-{w:'逆位',a:['倒放'],d:'抽出来是倒着的牌，这里读它不顺的一面。',m:'各家读法不同，也有人完全不用。'},
-{w:'牌阵',a:['摆法'],d:'先定好几个位置，每个位置问一件事，再把牌放上去。'},
-{w:'现状',d:'三张牌的第一个位置，看事情现在是什么样子。'},
-{w:'卡点',d:'三张牌的第二个位置，看是什么让事情走不动。'},
-{w:'韦特牌',a:['韦特'],d:'1909 年韦特设计、史密斯画的一套牌，现在最通用。',m:'韦特在 1910 年写书讲解了每张牌。小牌也画了故事，所以容易看图说话。'},
-{w:'史密斯',d:'帕梅拉·科尔曼·史密斯，画出这套牌的画家。'},
-{w:'马赛牌',d:'比韦特牌更早的法国样式，小牌大多只画花色的个数。'},
-{w:'金色黎明会',a:['金色黎明'],d:'19 世纪末英国的一个神秘学团体，韦特和史密斯都参加过。',m:'现在很多塔罗的配法，比如花色配四种元素，都从那里来。'},
-{w:'凯尔特十字',d:'一种摆十张牌的方法，韦特的书里写过，适合学熟以后再用。'}];
-return{title:'塔罗',views:[{id:'draw',t:'抽牌',mount:draw},{id:'learn',t:'学',mount:learn},{id:'cases',t:'例子',mount:cases},{id:'lib',t:'牌库',mount:lib},{id:'quiz',t:'练习',mount:quiz}],terms,_t:{CARDS,story,posText,EX,STEPS}};
+{w:'塔罗',a:['塔罗牌'],d:'一副 78 张、绘有人物与情景的纸牌。',m:'15 世纪在意大利为纸牌游戏，18 世纪以后才逐渐用于占卜。'},
+{w:'大阿卡那',a:['大牌'],d:'22 张具有专名的牌，如愚者、太阳，表示重大主题。',m:'“阿卡那”原义为秘密，通常简称大牌。'},
+{w:'小阿卡那',a:['小牌'],d:'56 张分属四种花色的牌，表示日常事务。'},
+{w:'花色',d:'小牌的四个类别：权杖、圣杯、宝剑、星币。',m:'与扑克牌的黑桃、红心、方块、梅花作用相同。'},
+{w:'权杖',d:'以木杖为标志的花色，对应行动与意愿。'},
+{w:'圣杯',d:'以杯为标志的花色，对应感情与人际关系。'},
+{w:'宝剑',d:'以剑为标志的花色，对应思维、表达与判断。'},
+{w:'星币',a:['钱币','五角星'],d:'以五角星圆币为标志的花色，对应钱财、工作与技艺。'},
+{w:'王牌',a:['首牌'],d:'每种花色的第一张，图中一只手自云中伸出，表示开端。',m:'英文为 Ace，因此也写作“圣杯 Ace”。'},
+{w:'人物牌',a:['宫廷牌'],d:'侍从、骑士、王后、国王，每种花色四张，共 16 张。',m:'可以解作某个人，也可以解作一种处事方式。'},
+{w:'侍从',d:'人物牌的第一级，表示初学阶段，好奇而经验尚浅。'},
+{w:'正位',d:'抽出时牌面方向为正，取牌义顺畅的一面。'},
+{w:'逆位',a:['倒放'],d:'抽出时牌面倒置，本工具取牌义受阻的一面。',m:'各家读法不同，也有人完全不采用。'},
+{w:'牌阵',a:['摆法'],d:'预先规定各位置所问的内容，再依次放置抽出的牌。'},
+{w:'现状',d:'作牌位名称时，指三张牌阵的第一个位置，表示当前情形。'},
+{w:'阻碍',d:'作牌位名称时，指三张牌阵的第二个位置，表示妨碍进展的因素。'},
+{w:'建议方向',d:'三张牌阵的第三个位置，表示可以先采取的行动。'},
+{w:'韦特牌',a:['韦特'],d:'1909 年由韦特设计、史密斯绘制的塔罗牌，现今最为通行。',m:'韦特在 1910 年的著作中逐张讲解。小牌也绘有情景，便于依据画面解读。'},
+{w:'史密斯',d:'帕梅拉·科尔曼·史密斯，韦特牌的绘制者。'},
+{w:'马赛牌',d:'早于韦特牌的法国样式，小牌大多只绘花色与数目。'},
+{w:'金色黎明会',a:['金色黎明'],d:'19 世纪末英国的神秘学团体，韦特与史密斯均曾加入。',m:'现代塔罗的许多对应关系，如花色配四元素，出自该会。'},
+{w:'凯尔特十字',d:'使用十张牌的牌阵，见于韦特的著作，适合熟悉基础之后学习。'}];
+return{title:'塔罗',views:[{id:'draw',t:'抽牌',mount:draw},{id:'learn',t:'入门',mount:learn},{id:'cases',t:'示例',mount:cases},{id:'lib',t:'牌库',mount:lib},{id:'quiz',t:'练习',mount:quiz}],terms,_t:{CARDS,story,posText,EX,STEPS}};
 })();
