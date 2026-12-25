@@ -37,9 +37,9 @@ function mount(el,api){
    if(o.pre.some(s=>s.trim()))h+=`<div class="${o.secs.length?'my-pre':'my-c my-raw'}">${body(o.pre)}</div>`;
    if(o.secs.length>1)h+='<div class="chips"><button data-act="all">全部展开</button></div>';
    h+=o.secs.map((s,i)=>{const c=s.c&&conf(s.c);return `<details class="my-c" ${i?'':'open'}><summary><span class="han">${esc(s.t)}</span>${c&&c.k?`<span class="my-k">置信度 ${esc(c.k)}</span>`:''}</summary>${c&&c.x?`<p class="k">${c.k?'':'置信度：'}${line(c.x)}</p>`:''}${body(s.b)}</details>`}).join('');
-   h+=`<div class="chips" style="margin-top:22px"><button class="go" data-act="add">放一份新的</button><button data-act="raw">看原文</button><button data-act="del">删除这一份</button></div><textarea id="my-raw" rows="10" readonly aria-label="原文" hidden>${esc(r.raw)}</textarea><div id="my-del" class="mine" hidden><p><b>删掉${cn(r.d)}这一份？</b>删了就找不回来，除非您另外备份过。</p><div class="chips" style="margin:0"><button data-act="keep">不删</button><button data-act="sure" data-del="${r.id}">确定删除</button></div></div>`}
-  if(form)h+=`<h2>${A.length?'放一份新的':'我的解读'}</h2><p>把整理好的解读整段复制，粘贴到下面，点保存，就会排成一张张卡片。${A.length?'原来的会按日期留着。':''}</p><label for="my-t">解读文字</label><textarea id="my-t" rows="9" placeholder="长按这里，选“粘贴”">${esc(draft)}</textarea><div class="chips" style="margin-top:12px"><button class="go" data-act="save">保存</button>${A.length?'<button data-act="cancel">取消</button>':''}</div>`;
-  h+=`<p id="my-m" role="status">${esc(msg)}</p><div class="my-note"><b>只存在这台手机里</b><p>不会上传，别人打开这个网页看不到。如果您平时从桌面图标打开，就在那里粘贴。删掉桌面图标、清理浏览器或换手机，都可能会丢，请先备份。</p><button data-act="bk">去备份</button></div>`;
+   h+=`<div class="chips" style="margin-top:22px"><button class="go" data-act="add">添加新的解读</button><button data-act="raw">查看原文</button><button data-act="del">删除</button></div><textarea id="my-raw" rows="10" readonly aria-label="原文" hidden>${esc(r.raw)}</textarea><div id="my-del" class="mine" hidden><p><b>确定删除 ${cn(r.d)} 的解读？</b>删除后无法恢复，除非另有备份。</p><div class="chips" style="margin:0"><button data-act="keep">取消</button><button data-act="sure" data-del="${r.id}">确定删除</button></div></div>`}
+  if(form)h+=`<h2>${A.length?'添加新的解读':'我的解读'}</h2><p>请复制整理好的解读全文，粘贴到下方并保存。${A.length?'原有内容按日期保留。':''}</p><label for="my-t">解读文字</label><textarea id="my-t" rows="9" placeholder="在此粘贴">${esc(draft)}</textarea><div class="chips" style="margin-top:12px"><button class="go" data-act="save">保存</button>${A.length?'<button data-act="cancel">取消</button>':''}</div>`;
+  h+=`<p id="my-m" role="status">${esc(msg)}</p><div class="my-note"><b>只存在本设备</b><p>内容不会上传，其他人打开本网页时无法看到。如果平时从桌面图标进入，请在该处粘贴。删除桌面图标、清理浏览器或更换手机，都可能导致内容丢失，请预先备份。</p><button data-act="bk">前往备份</button></div>`;
   msg='';el.innerHTML=`<div class="band"><div class="wrap my">${h}</div></div>`;api.gloss?.(el.querySelector('.my'))};
  const say=t=>{el.querySelector('#my-m').textContent=t};
  el.oninput=e=>{if(e.target.id==='my-t')draft=e.target.value};
@@ -48,17 +48,17 @@ function mount(el,api){
   else if(a==='all'){const d=[...el.querySelectorAll('details.my-c')],on=d.some(x=>!x.open);d.forEach(x=>{x.open=on});b.textContent=on?'全部收起':'全部展开'}
   else if(a==='add'){add=true;D();q('#my-t').focus();scrollTo(0,0)}
   else if(a==='cancel'){add=false;D()}
-  else if(a==='raw'){const t=q('#my-raw');t.hidden=!t.hidden;b.textContent=t.hidden?'看原文':'收起原文'}
+  else if(a==='raw'){const t=q('#my-raw');t.hidden=!t.hidden;b.textContent=t.hidden?'查看原文':'收起原文'}
   else if(a==='del'){q('#my-del').hidden=false;q('[data-act=keep]').focus()}
   else if(a==='keep')q('#my-del').hidden=true;
-  else if(a==='sure'){const ok=save(list().filter(x=>x.id!==+b.dataset.del));sel=null;msg=ok?'已删除。':'这个浏览器不让保存，删除可能没有生效。';D()}
+  else if(a==='sure'){const ok=save(list().filter(x=>x.id!==+b.dataset.del));sel=null;msg=ok?'已删除。':'当前浏览器不允许保存，删除可能没有生效。';D()}
   else if(a==='bk')ctx.go('day-back');
   else if(a==='save'){const t=q('#my-t').value;
-   if(!t.trim())return say('还没有内容。先把解读粘贴进来。');
-   if(t.includes('命相入门备份：'))return say('这是整个工具的备份，不是解读。请到“每日”的“回头看”里恢复。');
-   const L=list(),old=L.find(x=>x.raw.trim()===t.trim());if(old){sel=old.id;add=false;draft='';msg='这一份已经存过了。';return D()}
+   if(!t.trim())return say('内容为空，请先粘贴解读。');
+   if(t.includes('命相入门备份：'))return say('这是整个工具的备份，不是解读。请在“每日”的“回顾”中恢复。');
+   const L=list(),old=L.find(x=>x.raw.trim()===t.trim());if(old){sel=old.id;add=false;draft='';msg='这份解读已经保存。';return D()}
    const id=Math.max(Date.now(),...L.map(x=>x.id+1)),nx=[...L,{id,d:parse(t).d||today(),raw:t}];
-   if(!save(nx)){api.set('my',L);return say('没有存进去，可能是无痕浏览，或存储空间满了。文字还在上面，请先别关。')}
-   sel=id;add=false;draft='';msg='已保存在这台手机里。';D();scrollTo(0,0)}};
+   if(!save(nx)){api.set('my',L);return say('保存失败，可能处于无痕浏览模式，或存储空间已满。文字仍保留在上方，请不要关闭页面。')}
+   sel=id;add=false;draft='';msg='已保存在本设备。';D();scrollTo(0,0)}};
  D()}
 return{title:'我的',views:[{id:'read',t:'我的解读',mount}]}};

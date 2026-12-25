@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <title>命相入门</title>
-<meta name="description" content="八字、面相、手相、塔罗的中文入门学习工具：把八字画成一幅画来解读，有名人案例、名词解释和练习，手机可用，不需要登录。">
+<meta name="description" content="八字、面相、手相、塔罗的中文入门学习工具：含命盘分析、历史人物案例、名词解释和练习，手机可用，不需要登录。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&display=swap" media="print" onload="this.media='all'">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c0261a"><meta name="apple-mobile-web-app-title" content="命相入门">
 <link rel="stylesheet" href="fp.css?v=15ddb474"><link rel="stylesheet" href="taluo.css?v=3a720482">
 <style>
-.dl{max-width:760px;margin:0 0 38px;scroll-margin-top:130px}.dl-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;margin-bottom:8px}.dl-v{margin-bottom:10px;line-height:1.4;font-size:clamp(23px,4vw,30px)}.dl-v em{font-style:normal;background:var(--hi);padding:0 6px;border-radius:4px}.dl-t{border:1px solid var(--line);border-radius:6px;background:var(--slip);padding:14px 16px 4px;margin:0 0 6px}.dl .y{color:var(--木)}.dl .n{color:var(--rt)}.dl small{display:block;color:var(--soft);font-size:14px}.dl details{border:0}.dl summary{color:var(--rt)}.dl h3{margin-top:22px}.dl-w{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.dl-w div{display:flex;gap:10px;align-items:center;line-height:1.5;font-size:15px}.dl-w b{font-size:38px}.dl-d{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}.dl-d button{padding:6px 2px;line-height:1.4;font-size:14px}.dl-d b{display:block;font-size:16px}.dl-d [aria-pressed=true]{background:var(--hi);border-color:var(--yel)}.dl-demo button{margin-left:6px}
+.dl{max-width:760px;margin:0 0 38px;scroll-margin-top:130px}.dl-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;margin-bottom:8px}.dl-v{margin-bottom:10px;line-height:1.4;font-size:clamp(23px,4vw,30px)}.dl-v em{font-style:normal;background:var(--hi);padding:0 6px;border-radius:4px}.dl-t{border-top:1px solid var(--line);margin:14px 0 8px;display:grid;grid-template-columns:auto 1fr}.dl-t dt,.dl-t dd{padding:10px 0;border-bottom:1px solid var(--line);margin:0}.dl-t dt{font-weight:700;padding-right:18px}.dl small{display:block;color:var(--soft);font-size:14px}.dl details{border:0}.dl summary{color:var(--rt)}.dl h3{margin-top:22px}.dl-w{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.dl-w div{display:flex;gap:10px;align-items:center;line-height:1.5;font-size:15px}.dl-w b{font-size:38px}.dl-d{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}.dl-d button{padding:6px 2px;line-height:1.4;font-size:14px}.dl-d b{display:block;font-size:16px}.dl-d [aria-pressed=true]{background:var(--hi);border-color:var(--yel)}.dl-demo button{margin-left:6px}
 .my{max-width:800px}.my-c{border:1px solid var(--line)!important;border-radius:6px;background:var(--slip);padding:0 16px;margin:0 0 12px}.my-c[open]{padding-bottom:10px}.my-raw{padding:14px 16px}.my-c summary .han{font-size:19px}.my-k{display:inline-block;margin-left:10px;padding:0 8px;border-radius:4px;background:var(--hi);font-size:14px;line-height:1.7;vertical-align:2px}.my p,.my li{overflow-wrap:anywhere}.my-l{white-space:pre-wrap}.my ul{margin:0 0 12px;padding-left:1.3em}.my-note{margin-top:26px;padding:14px 16px;background:var(--tint);border-radius:6px}
 :root{color-scheme:light;--bg:#fff;--ink:#231513;--soft:#6b5652;--line:#e6d9d6;--red:#c0261a;--rt:#b32116;--yel:#ffcb1f;--hi:#ffe58a;--slip:#fff;--tint:#fdf0ee;
 --木:#19753a;--火:#c0261a;--土:#8c5f00;--金:#5f6670;--水:#1b4c9e}
@@ -113,7 +113,7 @@ button:disabled{opacity:.4}
 <main>
 <section id="v-chart">
  <div class="red"><div class="wrap">
-  <div class="who" style="padding-top:14px"><p id="who"></p><button class="go" id="edit" aria-expanded="false">换成我的生日</button></div>
+  <div class="who" style="padding-top:14px"><p id="who"></p><button class="go" id="edit" aria-expanded="false">填写生日</button></div>
   <form id="form" hidden>
    <fieldset class="w3"><legend>历法</legend><div class="seg" data-f="cal"><button type="button" value="公历">公历</button><button type="button" value="农历">农历</button></div></fieldset>
    <fieldset class="w3"><legend>性别（决定大运顺逆）</legend><div class="seg" data-f="sex"><button type="button" value="女">女</button><button type="button" value="男">男</button></div></fieldset>
@@ -123,27 +123,27 @@ button:disabled{opacity:.4}
    <label class="ck w6"><input type="checkbox" id="f-no">不知道出生时辰</label>
    <label class="w3">出生地（决定时区）<select id="f-city"></select></label><label class="w3">称呼（可不填）<input id="f-name" maxlength="12" autocomplete="off"></label>
    <label class="w3" id="lonbox">当地经度（东经为正，西经为负）<input id="f-lon" autocomplete="off"></label><label class="w3" id="zonebox">当地时区<select id="f-zone"></select></label>
-   <label class="w6">夜里 23 点后算哪一天（两派做法不同）<select id="f-zi"><option value="23">23 点起就算第二天</option><option value="0">过了 0 点才算第二天（晚子时仍属当天）</option></select></label>
+   <label class="w6">23 点以后的日柱归属（两派做法不同）<select id="f-zi"><option value="23">23 点起计为次日</option><option value="0">0 点起计为次日（晚子时仍属当天）</option></select></label>
    <label class="ck w6"><input type="checkbox" id="f-solar">按真太阳时排日柱和时柱</label>
    <p class="err w6" id="err" role="alert" hidden></p>
    <button class="go w6" type="submit">排盘</button>
-   <span class="w6 k">生日只存在您这台设备的浏览器里，不会发送出去。</span>
+   <span class="w6 k">生日只保存在本设备的浏览器中，不会上传。</span>
   </form>
   <div class="chips" id="saved" hidden></div>
  </div></div>
- <div class="band rb0"><div class="wrap"><p class="mine" id="rdtip" hidden>这是示例，讲的是一位 1993 年冬天出生的人。点上面的黄色按钮，换成您自己的。</p><div class="rdr" id="read"></div>
- <details class="deep" id="deepd"><summary>进阶：专业排盘</summary><div id="deep">
+ <div class="band rb0"><div class="wrap"><p class="mine" id="rdtip" hidden>以下为示例命盘（1993 年 12 月出生）。填写生日后，将显示您自己的分析。</p><div class="rdr" id="read"></div>
+ <details class="deep" id="deepd"><summary>进阶：完整排盘</summary><div id="deep">
  <div class="red dpb"><div class="stage"><div><div class="slips" id="slips"></div><ul class="notes" id="notes"></ul></div><div class="say" id="say" aria-live="polite"></div></div></div>
- <h2>书上的九步</h2><p>和上面讲的是同一张盘，这里用书里的名称。</p><div class="chips"><button id="allst">全部展开</button></div><div class="steps" id="steps"></div><div class="mine" style="margin-top:34px"><h3>用书里的话总结</h3><div id="sum"></div></div>
+ <h2>九步分析</h2><p>与上文为同一张命盘，此处按传统步骤列出。</p><div class="chips"><button id="allst">全部展开</button></div><div class="steps" id="steps"></div><div class="mine" style="margin-top:34px"><h3>总结</h3><div id="sum"></div></div>
  <h2 style="margin-top:34px">大运和流年</h2><p id="luckinfo"></p><div class="scroll"><div class="row" id="luck"></div></div><p id="lucksay" style="margin:14px 0"></p><div class="scroll"><div class="row" id="years"></div></div><p id="yearsay" style="margin:14px 0 0"></p>
  </div></details></div></div>
 </section>
 <section id="v-learn" hidden><div class="band"><div class="wrap" id="unit"></div><div class="wrap learn" hidden><ol id="toc"></ol><article id="lesson"></article></div></div></section>
 <section id="v-cases" hidden><div class="band"><div class="wrap" id="case"></div></div></section>
 <section id="v-quiz" hidden><div class="band"><div class="wrap"><h2>练习</h2><div class="chips" id="topics"></div><div class="quiz" id="quiz"></div></div></div></section>
-<section id="v-tables" hidden><div class="band"><div class="wrap"><h2>名词解释</h2><p>看到不懂的词就来这里搜。正文里带点线的词，点一下也会解释。</p><div id="terms"></div><details class="rm"><summary>速查表（进阶）</summary><div class="two" id="tables"></div></details></div></div></section>
+<section id="v-tables" hidden><div class="band"><div class="wrap"><h2>名词解释</h2><p>可按名称搜索。正文中带点线的术语，点按即可查看解释。</p><div id="terms"></div><details class="rm"><summary>速查表（进阶）</summary><div class="two" id="tables"></div></details></div></div></section>
 <section id="v-fp" hidden></section>
 </main>
-<footer class="red"><div class="wrap"><p>八字、面相、手相和塔罗都是传统文化，没有科学证据证明它们能预测人生。拿来了解古人的思路很有意思，但健康、婚姻、钱财上的决定请不要靠它们。</p><p style="margin:0">八字的节气与农历数据来自开源项目 lunar-javascript（<a href="lunar-LICENSE.txt" style="color:inherit">MIT 许可</a>）。可排 1902 至 2098 年。</p></div></footer>
-<script src="lunar.js?v=dbd3d2e8"></script><script src="engine.js?v=5eded792"></script><script src="content.js?v=ed3a8ef7"></script><script src="analysis.js?v=05c5437b"></script><script src="scene.js?v=41f40826"></script><script src="reading.js?v=2d750569"></script><script src="cases.js?v=5ee3ad00"></script><script src="people.js?v=4d9442d0"></script><script src="units.js?v=2beecfc0"></script><script src="terms.js?v=95114b7b"></script><script src="fp-core.js?v=3b89d3ad"></script><script src="face.js?v=6bc64100"></script><script src="palm-img.js?v=d78721e9"></script><script src="palm.js?v=3542cd48"></script><script src="tarot-data.js?v=300a97cd"></script><script src="taluo.js?v=1573d062"></script><script src="luck.js?v=d5d27091"></script><script src="daily.js?v=81560022"></script><script src="mine.js?v=ecc22b65"></script><script src="app.js?v=7bce8acb"></script>
+<footer class="red"><div class="wrap"><p>八字、面相、手相和塔罗都是传统文化，没有科学证据证明它们能预测人生。本工具供学习传统文化使用，健康、婚姻和财务方面的决定，请勿以此为依据。</p><p style="margin:0">八字的节气与农历数据来自开源项目 lunar-javascript（<a href="lunar-LICENSE.txt" style="color:inherit">MIT 许可</a>）。可排 1902 至 2098 年。</p></div></footer>
+<script src="lunar.js?v=dbd3d2e8"></script><script src="engine.js?v=5eded792"></script><script src="content.js?v=ea1729d7"></script><script src="analysis.js?v=3218e2e8"></script><script src="scene.js?v=41f40826"></script><script src="reading.js?v=071e5dd7"></script><script src="cases.js?v=d301b0da"></script><script src="people.js?v=797d86a9"></script><script src="units.js?v=e8dda822"></script><script src="terms.js?v=b5050535"></script><script src="fp-core.js?v=3b89d3ad"></script><script src="face.js?v=6bc64100"></script><script src="palm-img.js?v=d78721e9"></script><script src="palm.js?v=3542cd48"></script><script src="tarot-data.js?v=300a97cd"></script><script src="taluo.js?v=1573d062"></script><script src="luck.js?v=6ee5124e"></script><script src="daily.js?v=be2fb626"></script><script src="mine.js?v=7344a75f"></script><script src="app.js?v=0adaf759"></script>
 </body></html>
