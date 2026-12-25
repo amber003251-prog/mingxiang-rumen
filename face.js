@@ -32,8 +32,8 @@ layers:{
 五岳四渎:{intro:'古人把脸看成一片山河：高的地方是五座名山，有水的地方是四条大河。',items:[
 ['南岳','额头，对应衡山',[[200,150,70,34]],'古','山要高，忌塌。','额为衡山（南岳）。','额头在上是南，下巴在下是北，和今天地图的上北下南相反。'],
 ['中岳','鼻子，对应嵩山',[[200,266,28,46]],'古','五岳的中心。','中岳要得高隆。','五岳讲究彼此呼应，叫“五岳相朝”，单独一处高不算好。'],
-['东岳','左颧，对应泰山',[[288,280,24,20,1]],'古','被看的人自己的左边。','东岳须耸。','面对别人时，对方的左脸在您的右手边。照镜子时，左脸就在左边。'],
-['西岳','右颧，对应华山',[[112,280,24,20,1]],'古','被看的人自己的右边。','','两边颧骨要相称。'],
+['东岳','左颧（自己的左脸），对应泰山',[[288,280,24,20,1]],'古','这里的左右，都是指被看的人自己的左右。','东岳须耸。','面对别人时，对方的左脸在您的右手边。照镜子时，左脸就在左边。'],
+['西岳','右颧（自己的右脸），对应华山',[[112,280,24,20,1]],'古','这里的左右，都是指被看的人自己的左右。','','两边颧骨要相称。'],
 ['北岳','下巴，对应恒山',[[200,412,42,20]],'古','脸的收尾。','颏为恒山（北岳）。','颏就是下巴。'],
 ['江渎','耳朵，对应长江',[[62,254,16,42]],'古','水道要深而通。','耳为江。',''],
 ['河渎','眼睛，对应黄河',[[143,229,34,16]],'古','要长而有光。','目为河。',''],
@@ -97,14 +97,27 @@ const both=x=>x+`<g transform="matrix(-1 0 0 1 400 0)">${x}</g>`;
 const faceArt=`<defs><clipPath id="face-clip"><path d="M200 62C290 62 325 130 322 215C320 300 290 380 245 422Q200 456 155 422C110 380 80 300 78 215C75 130 110 62 200 62Z"/></clipPath></defs><path d="M145 400L145 470Q90 482 60 510L340 510Q310 482 255 470L255 400Z" fill="var(--skin2)"/><path d="M60 510Q92 480 146 468L200 510L254 468Q308 480 340 510Z" fill="var(--red,#c0261a)"/><ellipse cx="200" cy="6" rx="36" ry="26" fill="var(--hair)"/><rect x="172" y="24" width="56" height="12" rx="4" fill="#ffcb1f"/>${both(half)}<path d="M200 62C290 62 325 130 322 215C320 300 290 380 245 422Q200 456 155 422C110 380 80 300 78 215C75 130 110 62 200 62Z" fill="var(--skin)" stroke="var(--ln)" stroke-width="2.4"/><path d="M77 218C68 90 130 30 200 30C270 30 332 90 323 218C318 166 300 128 262 114Q200 94 138 114C100 128 82 166 77 218Z" fill="var(--hair)"/>${both(half2)}<path d="M187 308Q200 318 213 308" fill="none" stroke="var(--ln)" stroke-width="2"/><path d="M156 358Q180 345 200 351Q220 345 244 358Q200 386 156 358Z" fill="#c8513f"/><path d="M156 358Q200 364 244 358" fill="none" stroke="#5a1a12" stroke-width="2"/><path d="M182 392Q200 398 218 392" fill="none" stroke="var(--ln)" stroke-width="1.4" opacity=".6"/>`;
 // 标签位置：避免挤在一起，左右错开
 const LB={命宫:[200,200],财帛:[200,296],兄弟:[143,188],田宅:[257,230],男女:[143,260],奴仆:[162,412],妻妾:[316,232],疾厄:[200,228],迁移:[292,166],官禄:[200,154],福德:[86,196],相貌:[200,326],采听官:[62,254],江渎:[62,254],保寿官:[143,190],监察官:[257,230],河渎:[143,229],中岳:[200,256],济渎:[200,300]};
+// 所有坐标都按“面对面看”写：x>200 是被看者的左脸。照镜子时整张图左右翻转，文字只换位置、不翻字形。
+const sideOf=x=>x>200?'左':'右';
+// 流年成对部位的先后：1 先看的一侧，2 另一侧，0 不分先后或没有把握
+const TURN={31:1,32:2,33:1,34:2,42:1,43:2,54:1,55:2,64:1,65:2};
+const turn=a=>{const y=yr(a);if(Math.abs(y[3][0]-200)<=3||a>75)return 0;return a<8?1:a<15?2:y[1]-y[0]===1?a-y[0]+1:TURN[a]||0};
+const sideTint='<g clip-path="url(#face-clip)"><rect x="200" y="60" width="130" height="400" fill="#1f6fd0" opacity=".2"/></g><path d="M200 112V436" stroke="var(--ln)" stroke-width="1.4" stroke-dasharray="3 6" opacity=".55"/>';
+// 发簪插在被看者的左边，翻转时一眼看得出
+const pin='<path d="M176 14L304 -8" stroke="#ffcb1f" stroke-width="7" stroke-linecap="round"/><circle cx="306" cy="-8" r="10" fill="#1f6fd0" stroke="#ffcb1f" stroke-width="3"/>';
+const mirrorFrame='<ellipse cx="200" cy="232" rx="192" ry="262" fill="none" stroke="#b9821b" stroke-width="14"/><ellipse cx="200" cy="232" rx="183" ry="253" fill="none" stroke="#ffe08a" stroke-width="3"/><rect x="182" y="492" width="36" height="62" rx="10" fill="#b9821b"/>';
 function facePic(st){
- const ln=layerOf(st),L=D.layers[ln];let z='',lb='';
- if(L.years){const y=yr(st.age),[x,yy]=y[3],pair=Math.abs(x-200)>3;
-  z=YEARS.map(a=>`<circle cx="${a[3][0]}" cy="${a[3][1]}" r="2.6" fill="var(--ln)" opacity=".55"/>${Math.abs(a[3][0]-200)>3?`<circle cx="${400-a[3][0]}" cy="${a[3][1]}" r="2.6" fill="var(--ln)" opacity=".55"/>`:''}`).join('')+[x,...(pair?[400-x]:[])].map(v=>`<circle cx="${v}" cy="${yy}" r="13" fill="#ffcb1f" fill-opacity=".85" stroke="#d1220f" stroke-width="3"/>`).join('')}
+ const ln=layerOf(st),L=D.layers[ln],M=st.mirror,mx=x=>M?400-x:x;let z='',lb='',tg='';
+ const mark=(x,y,r,t='')=>{if(Math.abs(x-200)<=3)return;const w=t?58:24,l=sideOf(x)==='左',px=mx(x+(l?1:-1)*(r+w/2+3)),q=Math.max(w/2+2,Math.min(398-w/2,px));
+  tg+=`<g pointer-events="none"><rect x="${q-w/2}" y="${y-12}" width="${w}" height="24" rx="12" fill="${l?'#1f6fd0':'#a3241a'}"/><text x="${q}" y="${y+5.5}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">${sideOf(x)}${t}</text></g>`};
+ if(L.years){const[x,yy]=yr(st.age)[3],pair=Math.abs(x-200)>3,n=turn(st.age);
+  z=YEARS.map(a=>`<circle cx="${a[3][0]}" cy="${a[3][1]}" r="2.6" fill="var(--ln)" opacity=".55"/>${Math.abs(a[3][0]-200)>3?`<circle cx="${400-a[3][0]}" cy="${a[3][1]}" r="2.6" fill="var(--ln)" opacity=".55"/>`:''}`).join('')+[x,...(pair?[400-x]:[])].map(v=>`<circle cx="${v}" cy="${yy}" r="13" fill="#ffcb1f" fill-opacity=".85" stroke="#d1220f" stroke-width="3"/>`).join('');
+  if(pair)for(const v of[x,400-x])mark(v,yy,13,n?((sideOf(v)==='左')===(n===1)?'·男看':'·女看'):'')}
  else if(ln==='三停')L.items.forEach((t,i)=>{const[y,h]=[[106,94],[200,112],[312,120]][i];z+=`<g class="fp-z ${i===st.pick?'on':''}" data-i="${i}"><rect class="fp-band" clip-path="url(#face-clip)" x="60" y="${y}" width="280" height="${h}"/></g>`;lb+=label(200,[150,262,402][i],t[0],i,i===st.pick)});
- else{L.items.forEach((t,i)=>{const on=i===st.pick,side=t[2][0][4],fx=x=>side&&st.mirror?400-x:x;
-  if(t[0]!=='相貌'||on)z+=`<g class="fp-z ${on?'on':''}" data-i="${i}">${t[2].flatMap(([x,y,rx,ry,one])=>[fx(x),...(Math.abs(x-200)>3&&!one?[400-x]:[])].map(v=>`<ellipse cx="${v}" cy="${y}" rx="${rx}" ry="${ry}" ${t[0]==='相貌'?'style="fill-opacity:.25"':''}/>`)).join('')}</g>`;
-  if(t[0]==='相貌')return;const p=LB[t[0]]||t[2][0];lb+=label(fx(p[0]),p[1],t[0],i,on)})}
- return `<svg viewBox="0 -22 400 532" role="img" aria-label="正面脸部图，标出${ln}的位置，图的左边是${st.mirror?'左脸':'右脸'}">${faceArt}${z}${lb}<g fill="var(--ink,#231513)" font-size="19" font-weight="700" text-anchor="middle"><text x="40" y="14">${st.mirror?'左脸':'右脸'}</text><text x="360" y="14">${st.mirror?'右脸':'左脸'}</text></g></svg>`}
-function yearCard(st,tag){const y=yr(st.age);return `<h3 class="han">虚岁 ${st.age}：${y[2]}</h3><p>${tag(st.age<76?'古':'异')}　${y[4]}</p><p>${y[0]===y[1]?'这个部位只管这一岁。':`这一处管 ${y[0]} 到 ${y[1]} 岁。`}${Math.abs(y[3][0]-200)>3?st.age<76?'部位左右成对，传统上男先看左、女先看右，图上两边都标了出来。':'从 76 岁起按地支绕脸一圈，古歌没有写明先走哪一边，所以图上两边都标，仅供参考。':''}</p><p class="fp-k">虚岁一般等于今年减出生年再加一。小部位的具体落点，各种图略有出入。</p>`}
+ else L.items.forEach((t,i)=>{const on=i===st.pick,all=t[2].flatMap(([x,y,rx,ry,one])=>[x,...(Math.abs(x-200)>3&&!one?[400-x]:[])].map(v=>[v,y,rx,ry]));
+  if(t[0]!=='相貌'||on)z+=`<g class="fp-z ${on?'on':''}" data-i="${i}">${all.map(([v,y,rx,ry])=>`<ellipse cx="${v}" cy="${y}" rx="${rx}" ry="${ry}" ${t[0]==='相貌'?'style="fill-opacity:.25"':''}/>`).join('')}</g>`;
+  if(t[0]==='相貌')return;const p=LB[t[0]]||t[2][0];lb+=label(mx(p[0]),p[1],t[0],i,on)});
+ const cap=(x,l)=>`<g><rect x="${x-37}" y="-19" width="74" height="34" rx="6" fill="${l?'#1f6fd0':'#a3241a'}"/><text x="${x}" y="5" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">${l?'左脸':'右脸'}</text></g>`;
+ return `<svg viewBox="-4 -40 408 ${M?598:550}" role="img" aria-label="正面脸部图，标出${ln}的位置，图的左边是${M?'左脸':'右脸'}"><g ${M?'transform="matrix(-1 0 0 1 400 0)"':''}>${faceArt}${sideTint}${pin}${z}</g>${M?mirrorFrame:''}${lb}${tg}${cap(mx(361),true)}${cap(mx(39),false)}</svg>`}
+function yearCard(st,tag){const y=yr(st.age);return `<h3 class="han">虚岁 ${st.age}：${y[2]}</h3><p>${tag(st.age<76?'古':'异')}　${y[4]}</p><p>${y[0]===y[1]?'这个部位只管这一岁。':`这一处管 ${y[0]} 到 ${y[1]} 岁。`}${Math.abs(y[3][0]-200)>3?st.age<76?(turn(st.age)?`歌诀说“男左女右”，照此推算，这一岁${turn(st.age)===1?'男看左脸、女看右脸':'轮到另一侧：男看右脸、女看左脸'}。`:'部位左右成对，这一岁看哪一侧各图不一，两边都标了出来。'):'从 76 岁起按地支绕脸一圈，古歌没有写明先走哪一边，所以图上两边都标，仅供参考。':''}</p><p class="fp-k">虚岁一般等于今年减出生年再加一。小部位的具体落点，各种图略有出入。</p>`}
 window.FACE=FP.make({k:'face',D,pic:facePic,yearCard,years:YEARS})}
