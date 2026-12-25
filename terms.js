@@ -46,8 +46,10 @@ const TERMS=[
 {w:'空亡',d:'排日子时落单的两个地支。有人认为落空的字力量会打折。'},
 {w:'纳音',d:'给六十组干支另外起的五行名字，比如“海中金”。现在多作参考。'},
 {w:'神煞',a:['桃花','驿马','天乙贵人'],d:'桃花、驿马这类小标签，种类很多，各书不一样，别单凭它下结论。'}];
-const TG={'':'八字',face:'面相',palm:'手相'};
-const allTerms=()=>[...TERMS.map(t=>({...t,g:''})),...['face','palm'].flatMap(k=>((k==='face'?window.FACE:window.PALM)?.terms||[]).map(t=>({...t,g:k})))];
+// 八字以外的科目：要加新科目，在这里加一行，再到 index.html 和 build-github.py 里加上文件
+const SUBJ=[['face','面相','先看图，再读脸',()=>window.FACE],['palm','手相','先看图，再读手',()=>window.PALM],['tarot','塔罗','先看画，再读牌',()=>window.TAROT]];
+const TG={'':'八字',...Object.fromEntries(SUBJ.map(x=>[x[0],x[1]]))};
+const allTerms=()=>[...TERMS.map(t=>({...t,g:''})),...SUBJ.flatMap(([k,,,m])=>(m()?.terms||[]).map(t=>({...t,g:k})))];
 const findTerm=(w,g)=>{const l=allTerms().filter(t=>t.w===w||t.a?.includes(w));return l.find(t=>t.g===g)||l[0]};
 let _re={};
 const termRe=g=>_re[g]??=(()=>{const w=allTerms().filter(t=>t.g===g||g&&!t.g).flatMap(t=>[t.w,...(t.a||[])]).filter(x=>x.length>1);return new RegExp([...new Set(w)].sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'))})();
@@ -67,7 +69,7 @@ function termPop(w,g,back){let x=document.getElementById('tmp');if(!x){x=documen
 document.addEventListener('click',e=>{const b=e.target.closest?.('.tm');if(b){e.preventDefault();e.stopPropagation();termPop(b.dataset.tm,b.dataset.g,b)}},true);
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList?.contains('tm')){e.preventDefault();e.target.click()}});
 function termPage(el,st){
- const L=allTerms(),gs=['', 'face','palm'].filter(g=>L.some(t=>t.g===g));
+ const L=allTerms(),gs=['',...SUBJ.map(x=>x[0])].filter(g=>L.some(t=>t.g===g));
  const list=()=>{const q=st.q.trim(),r=L.filter(t=>(st.g==='全部'||t.g===st.g)&&(!q||[t.w,...(t.a||[]),t.d].join().includes(q)));return r.length?r.map(t=>`<div class="ti"><h3>${t.w}${t.a?` <small>也叫${t.a.join('、')}</small>`:''}${gs.length>1&&st.g==='全部'?`<small class="tg">${TG[t.g]}</small>`:''}</h3><p>${t.d}</p>${t.m?`<p class="k">${t.m}</p>`:''}${t.h?`<a href="${t.h}">看图</a>`:''}</div>`).join(''):`<p>没有找到“${st.q.replace(/[&<>"]/g,'')}”。换个短一点的词试试。</p>`};
  el.innerHTML=`<label for="tq">搜一个词</label><input id="tq" type="search" autocomplete="off" placeholder="比如：日主、大运">${gs.length>1?`<div class="chips" style="margin:12px 0 0">${['全部',...gs].map(g=>`<button data-tg="${g}" aria-pressed="${st.g===g}">${TG[g]||g}</button>`).join('')}</div>`:''}<div class="tl" id="tl" aria-live="polite">${list()}</div>`;
  const i=el.querySelector('#tq');i.value=st.q;i.oninput=()=>{st.q=i.value;el.querySelector('#tl').innerHTML=list()};
