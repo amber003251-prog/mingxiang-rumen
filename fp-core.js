@@ -11,8 +11,8 @@ const Rnd=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>{a=[...a];for(let i=a
  D.parts：[{k 部位键, n 名称, q 怎么看, at 选填时的问题, o:[{v 画图用的值, n 名称, s 一句话, t 出处标记, c 原文, d 展开的解释, ax 倾向, say 写进解读的话}]}]
  倾向四条轴：动（外放+ 内敛-）刚（果断+ 谨慎-）实（务实+ 重想象-）独（自主+ 重关系-） */
 const AX={动:['外放','内敛'],刚:['果断','谨慎'],实:['务实','重想象'],独:['自主','重关系']};
-// 每种倾向用大白话怎么说
-const PH={外放:'心里有事藏不住，和人在一起有精神',内敛:'话不多，要自己待一会儿才缓得过来',果断:'决定快，不喜欢拖',谨慎:'先想清楚再动，不轻易表态',务实:'看重能不能用、能不能做成',重想象:'想得远，做事看感觉',自主:'习惯自己拿主意，不爱求人',重关系:'在意身边的人，做决定会先想到别人'};
+// 每种倾向对应的说明文字
+const PH={外放:'情绪和想法易于表露，乐于与人交往',内敛:'言语较少，需要独处以恢复精力',果断:'决定迅速，较少拖延',谨慎:'先思考后行动，不轻易表态',务实:'重视实用性和可行性',重想象:'思虑长远，较多依靠直觉',自主:'习惯自行决定，较少求助',重关系:'重视他人感受，决策时常先考虑他人'};
 const part=(D,k)=>D.parts.find(p=>p.k===k),opt=(D,k,v)=>part(D,k)?.o.find(o=>o.v===v);
 const selOf=(D,me)=>Object.fromEntries(Object.entries(me).filter(([k,v])=>opt(D,k,v)));
 
@@ -33,59 +33,59 @@ function analyse(m,me){const{D}=m,sel=selOf(D,me),ks=D.parts.map(p=>p.k).filter(
 function story(m,me){const{D}=m,A=analyse(m,me),{agree,clash,word,rules,lead}=A;if(A.ks.length<3)return'';
  const N=x=>x.map(([k])=>part(D,k).n).join('、'),s=[];
  const sure=[...agree.map(v=>({w:word(v),from:[...v.pos,...v.neg],n:v.pos.length+v.neg.length})),...clash.filter(v=>lead(v).most).map(v=>{const l=lead(v);return{w:l.w,from:l.many,few:l.few,fw:l.fw,n:l.many.length-l.few.length}})].sort((a,b)=>b.n-a.n).slice(0,3);
- sure.forEach((x,i)=>s.push(`${['最有把握的是','其次是','再次是'][i]}<b>${x.w}</b>：${PH[x.w]}。${N(x.from)}都这样说${x.few?`，只有${N(x.few)}偏${x.fw}，说明也有例外的时候`:''}。`));
- if(!sure.length)s.push('这几处没有哪一面特别突出，说明不极端，看情况行事。');
- const tie=clash.find(v=>!lead(v).most);if(tie){const l=lead(tie);s.push(`说法不一的是另一点：${N(tie.pos)}偏${AX[tie.a][0]}，${N(tie.neg)}偏${AX[tie.a][1]}。${part(D,l.k).n}更要紧，所以读成平时偏<b>${l.w}</b>，${PH[l.w]}；${l.fw}的一面，要到特定场合才看得出来。`)}
+ sure.forEach((x,i)=>s.push(`${['依据最充分的倾向为','其次为','再次为'][i]}<b>${x.w}</b>：${PH[x.w]}。${N(x.from)}的说法一致${x.few?`，仅${N(x.few)}偏${x.fw}，属于例外`:''}。`));
+ if(!sure.length)s.push('各部位没有突出的共同倾向，解释为性情较为均衡。');
+ const tie=clash.find(v=>!lead(v).most);if(tie){const l=lead(tie);s.push(`说法不一致之处：${N(tie.pos)}偏${AX[tie.a][0]}，${N(tie.neg)}偏${AX[tie.a][1]}。${part(D,l.k).n}在主次上居先，因此解释为平时偏<b>${l.w}</b>，${PH[l.w]}；${l.fw}的一面仅在特定情形下出现。`)}
  rules.filter(r=>r.z).slice(0,2).forEach(r=>s.push(r.z));
  return s.join('')}
 function reading(m,me){const{D}=m,A=analyse(m,me),{ks,got,groups,rules,agree,clash,word,nm,lead}=A;
- if(ks.length<3)return `<p>再选 ${3-ks.length} 处，就会写出解读。选得越多，讲得越完整。</p>`;
+ if(ks.length<3)return `<p>再选择 ${3-ks.length} 个部位即可生成解读。所选部位越多，解读越完整。</p>`;
  const ref=k=>`<span class="fp-ref">${part(D,k).n}：${got(k).n} ${tag(got(k).t)}</span>`;
  const ask=[...new Set([...agree,...clash].map(v=>D.ask[v.a]))].slice(0,2);
- return `<div class="fp-sum"><b>连成一段话</b><p>${story(m,me)}</p></div>
+ return `<div class="fp-sum"><b>综合解读</b><p>${story(m,me)}</p></div>
  ${groups.map(g=>`<h3>${g.t}</h3><p>${g.ks.map((k,i)=>(i?D.link?.[k]||'':'')+got(k).say).join('')}</p><p class="fp-refs">${g.ks.map(ref).join('')}</p>`).join('')}
- ${rules.length?`<h3>几处合起来看</h3>${rules.slice(0,5).map(r=>`<p><b>${r.n}</b>　${r.x} ${tag(r.t)}</p>`).join('')}`:''}
- ${agree.length?`<h3>互相印证的地方</h3>${agree.map(v=>`<p>${nm([...v.pos,...v.neg])}都偏<b>${word(v)}</b>。几处说法一致时，看相的人会更看重这一条。</p>`).join('')}`:''}
- ${clash.length?`<h3>互相矛盾的地方</h3>${clash.map(v=>`<p>${nm(v.pos)}偏<b>${AX[v.a][0]}</b>，${nm(v.neg)}却偏<b>${AX[v.a][1]}</b>。${lead(v).most?`多数地方偏“${lead(v).w}”，就从多数，少的一边当作例外。`:`两边差不多，传统的办法是分主次：以${part(D,lead(v).k).n}为主，所以取“${lead(v).w}”，另一边当作补充。`}</p>`).join('')}`:''}
+ ${rules.length?`<h3>部位组合分析</h3>${rules.slice(0,5).map(r=>`<p><b>${r.n}</b>　${r.x} ${tag(r.t)}</p>`).join('')}`:''}
+ ${agree.length?`<h3>相互印证之处</h3>${agree.map(v=>`<p>${nm([...v.pos,...v.neg])}均偏<b>${word(v)}</b>。多处说法一致时，传统上视为更可采信。</p>`).join('')}`:''}
+ ${clash.length?`<h3>相互矛盾之处</h3>${clash.map(v=>`<p>${nm(v.pos)}偏<b>${AX[v.a][0]}</b>，${nm(v.neg)}偏<b>${AX[v.a][1]}</b>。${lead(v).most?`多数部位偏“${lead(v).w}”，结论从多数，其余视为例外。`:`两方依据相当，按传统方法区分主次：以${part(D,lead(v).k).n}为主，取“${lead(v).w}”，另一方作为补充。`}</p>`).join('')}`:''}
  ${D.extra?D.extra(A,tag):''}
- ${ask.length?`<h3>可以问问自己</h3><ul>${ask.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
- <p class="fp-k">这是把传统说法按您选的样子连起来写的，不是测出来的结论。像不像，您自己最清楚。</p>`}
+ ${ask.length?`<h3>可供对照的问题</h3><ul>${ask.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
+ <p class="fp-k">以上内容依据所选形态汇集传统说法而成，不是测量结果，也没有经过科学验证。</p>`}
 
 // ---- 看我的 ----
 const minis=(m,p,me,o={})=>p.o.map(x=>`<button class="fp-opt" data-p="${p.k}" data-v="${x.v}" aria-pressed="${me[p.k]===x.v}">${m.thumb(p.k,x.v)}<span>${x.n}</span></button>`).join('');
 function mine(m){const{D,st}=m,me=selOf(D,st.me),n=Object.keys(me).length;if(!part(D,st.step))st.step=D.parts[0].k;const i=D.parts.findIndex(p=>p.k===st.step),p=D.parts[i];
- return `<div class="fp-red"><div class="fp-w"><h2>${D.mineT}</h2><p>${D.mineS}</p><div class="fp-stage fp-try"><div class="fp-pic">${m.whole(me,{hi:[p.k],right:st.right})}</div><div class="fp-card" id="${m.k}-step"><p class="fp-k">第 ${i+1} 处，共 ${D.parts.length} 处${n?`，已选 ${n} 处`:''}</p><h3 class="han">${p.n}</h3><p>${p.at}</p><div class="fp-opts2">${minis(m,p,me)}</div><div class="fp-chips" style="margin:14px 0 0">${i?`<button data-step="${D.parts[i-1].k}">上一处</button>`:''}${i<D.parts.length-1?`<button class="${me[p.k]?'fp-go':''}" data-step="${D.parts[i+1].k}">${me[p.k]?'下一处':'看不清，跳过'}</button>`:''}</div></div></div>
+ return `<div class="fp-red"><div class="fp-w"><h2>${D.mineT}</h2><p>${D.mineS}</p><div class="fp-stage fp-try"><div class="fp-pic">${m.whole(me,{hi:[p.k],right:st.right})}</div><div class="fp-card" id="${m.k}-step"><p class="fp-k">第 ${i+1} 项，共 ${D.parts.length} 项${n?`，已选 ${n} 项`:''}</p><h3 class="han">${p.n}</h3><p>${p.at}</p><div class="fp-opts2">${minis(m,p,me)}</div><div class="fp-chips" style="margin:14px 0 0">${i?`<button data-step="${D.parts[i-1].k}">上一项</button>`:''}${i<D.parts.length-1?`<button class="${me[p.k]?'fp-go':''}" data-step="${D.parts[i+1].k}">${me[p.k]?'下一项':'无法判断，跳过'}</button>`:''}</div></div></div>
  <div class="fp-dots">${D.parts.map(x=>`<button data-step="${x.k}" aria-pressed="${x.k===p.k}">${me[x.k]?'✓ ':''}${x.n}</button>`).join('')}</div></div></div>
- <div class="fp-body"><div class="fp-w fp-art"><h2>解读</h2><div aria-live="polite">${n?reading(m,me):`<p>还没有选。先选上面的图，或者看看示范。</p><button class="fp-go" data-demo="1">填一份示范看看</button>`}</div>${n?'<button data-clear="1">清空重选</button>':''}<p class="fp-k" style="margin-top:12px">您的选择只存在这台设备里，不会发送出去，也不需要照片。</p>${sources(m)}</div></div>`}
+ <div class="fp-body"><div class="fp-w fp-art"><h2>解读</h2><div aria-live="polite">${n?reading(m,me):`<p>尚未选择。请先在上方选择形态，或载入示例。</p><button class="fp-go" data-demo="1">载入示例</button>`}</div>${n?'<button data-clear="1">清除全部选择</button>':''}<p class="fp-k" style="margin-top:12px">选择结果仅保存在本设备中，不会上传，也无需照片。</p>${sources(m)}</div></div>`}
 
 // ---- 看图学 ----
 function types(m){const{D,st}=m;if(!part(D,st.part))st.part=D.parts[0].k;const p=part(D,st.part);
- return `<div class="fp-body"><div class="fp-w"><div class="fp-tabs2">${D.parts.map(x=>`<button data-part="${x.k}" aria-pressed="${x.k===p.k}">${x.n}</button>`).join('')}</div><h2>${p.n}</h2><p>${p.q}</p><div class="fp-grid">${p.o.map(x=>{const on=st.open===x.v;return `<div class="fp-type ${on?'on':''}"><button data-open="${x.v}" aria-expanded="${on}">${m.thumb(p.k,x.v)}<b>${x.n}</b></button><p>${x.s}</p>${on?`<div class="fp-more"><p>${tag(x.t)}</p>${quote(x.c)}<p>${x.d}</p>${x.e?`<p class="fp-k" lang="en">Cheiro 1916: “${x.e}”</p>`:''}</div>`:''}</div>`}).join('')}</div>${p.z?`<div class="fp-sum"><b>容易看错的地方</b><p>${p.z}</p></div>`:''}<p class="fp-k">点图看原文和详细讲法。</p>${sources(m)}</div></div>`}
+ return `<div class="fp-body"><div class="fp-w"><div class="fp-tabs2">${D.parts.map(x=>`<button data-part="${x.k}" aria-pressed="${x.k===p.k}">${x.n}</button>`).join('')}</div><h2>${p.n}</h2><p>${p.q}</p><div class="fp-grid">${p.o.map(x=>{const on=st.open===x.v;return `<div class="fp-type ${on?'on':''}"><button data-open="${x.v}" aria-expanded="${on}">${m.thumb(p.k,x.v)}<b>${x.n}</b></button><p>${x.s}</p>${on?`<div class="fp-more"><p>${tag(x.t)}</p>${quote(x.c)}<p>${x.d}</p>${x.e?`<p class="fp-k" lang="en">Cheiro 1916: “${x.e}”</p>`:''}</div>`:''}</div>`}).join('')}</div>${p.z?`<div class="fp-sum"><b>观察注意事项</b><p>${p.z}</p></div>`:''}<p class="fp-k">点击图示可查看原文和补充说明。</p>${sources(m)}</div></div>`}
 
 // ---- 案例 ----
 function cases(m){const{D,st}=m;let i=Math.min(st.kase||0,D.cases.length-1);const c=D.cases[i];
  const body=c.steps?`<div class="fp-stage"><div>${c.two?`<div class="fp-two">${c.two.map(([t,s,r])=>`<figure><div class="fp-pic">${m.whole(s,{right:r,hi:c.hi||[]})}</div><figcaption>${t}</figcaption></figure>`).join('')}</div>`:`<div class="fp-pic fp-line">${m.whole(c.sel,{hi:c.hi||[],nums:1})}</div>`}</div><div><h2>${c.t}</h2><p>${c.b}</p><ol class="fp-steps">${c.steps.map(([h,k,v,x])=>`<li>${k?`<div class="fp-ico">${m.thumb(k,v)}</div>`:''}<div><b>${h}</b><p>${x}</p></div></li>`).join('')}</ol></div></div>
- <div class="fp-art"><h3>合起来怎么看</h3>${c.mix.map(x=>`<p>${x}</p>`).join('')}<div class="fp-sum"><b>写成一段解读</b><p>${c.z}</p></div><div class="fp-sum fp-alt"><b>这个例子教您的</b><p>${c.k}</p></div></div>`
+ <div class="fp-art"><h3>综合分析</h3>${c.mix.map(x=>`<p>${x}</p>`).join('')}<div class="fp-sum"><b>解读示例</b><p>${c.z}</p></div><div class="fp-sum fp-alt"><b>要点</b><p>${c.k}</p></div></div>`
  :`<div class="fp-stage"><div><div class="fp-pic">${c.img?c.img():m.whole(c.sel,{ring:c.ring,cap:c.cap})}</div><p class="fp-k">${c.pn}</p></div><div><h2>${c.t}</h2><p><b>${c.b}</b></p>${c.qs.map(([q,s])=>`${quote(q)}<p class="fp-k">${s}</p>`).join('')}<p><b>可信度：</b>${c.cr}</p></div></div>
- <div class="fp-art"><h3>照相书怎么读</h3>${c.how.map(([x,t])=>`<p>${tag(t)}　${x}</p>`).join('')}<h3>和生平对照</h3><div class="fp-vs"><div><b>像的</b>${c.yes.map(x=>`<p>${x}</p>`).join('')}</div><div><b>不像的</b>${c.no.map(x=>`<p>${x}</p>`).join('')}</div></div><div class="fp-sum fp-alt"><b>提醒</b><p>${c.k}</p></div></div>`;
- return `<div class="fp-body"><div class="fp-w"><div class="fp-tabs2">${D.cases.map((x,j)=>`<button data-kase="${j}" aria-pressed="${j===i}">${x.n}</button>`).join('')}</div>${body}${i<D.cases.length-1?`<button class="fp-go" data-kase="${i+1}" data-top="1">下一个：${D.cases[i+1].n}</button>`:''}${sources(m)}</div></div>`}
+ <div class="fp-art"><h3>相书的解释</h3>${c.how.map(([x,t])=>`<p>${tag(t)}　${x}</p>`).join('')}<h3>与生平对照</h3><div class="fp-vs"><div><b>相符之处</b>${c.yes.map(x=>`<p>${x}</p>`).join('')}</div><div><b>不符之处</b>${c.no.map(x=>`<p>${x}</p>`).join('')}</div></div><div class="fp-sum fp-alt"><b>评注</b><p>${c.k}</p></div></div>`;
+ return `<div class="fp-body"><div class="fp-w"><div class="fp-tabs2">${D.cases.map((x,j)=>`<button data-kase="${j}" aria-pressed="${j===i}">${x.n}</button>`).join('')}</div>${body}${i<D.cases.length-1?`<button class="fp-go" data-kase="${i+1}" data-top="1">下一项：${D.cases[i+1].n}</button>`:''}${sources(m)}</div></div>`}
 
 // ---- 部位图 ----
 function atlas(m){const{k,D,st}=m,ln=st.layer,L=D.layers[ln];let card,chips='',pin='';
  if(L.years){pin=`<div class="fp-step fp-pin"><button data-age="-1" aria-label="减一岁">－</button><input type="range" min="1" max="99" value="${st.age}" id="face-age" aria-label="虚岁"><button data-age="1" aria-label="加一岁">＋</button></div>`;card=`<div id="face-yr">${m.yearCard(st,tag)}</div>`}
  else{const t=L.items[st.pick]||L.items[0];card=`<h3 class="han">${t[0]}</h3><p>${tag(t[3])}　${t[1]}</p>${t[4]?`<p>${t[4]}</p>`:''}${quote(t[5])}${t[6]?`<p>${t[6]}</p>`:''}`;
   chips=`<div class="fp-chips" style="margin:14px 0 0">${L.items.map((t,i)=>`<button data-i="${i}" aria-pressed="${i===st.pick}">${t[0]}</button>`).join('')}</div>`}
- return `<div class="fp-red"><div class="fp-w"><div class="fp-chips">${Object.keys(D.layers).map(n=>`<button data-layer="${n}" aria-pressed="${n===ln}">${n}</button>`).join('')}${k==='palm'?`<button data-flip="1">换成${st.right?'左':'右'}手</button>`:''}</div><p>${L.intro}</p>${pin}<div class="fp-stage"><div>${k==='face'?`<div class="fp-chips">${[[0,'面对面看'],[1,'照镜子看']].map(([v,t])=>`<button data-mirror="${v}" aria-pressed="${+!!st.mirror===v}">${t}</button>`).join('')}</div><p>${st.mirror?'图在镜子里：蓝色一侧是您的左脸，在图的<b>左边</b>，和照镜子一样。看自己用这个。':'面前坐着一个人：蓝色一侧是对方的左脸，在图的<b>右边</b>。看别人或照片用这个。'}</p>`:''}<div class="fp-pic">${m.pic(st)}</div></div><div><div class="fp-card" aria-live="polite">${card}</div>${chips}<p style="margin:14px 0 0;font-size:15px">${k==='face'?'簪子和蓝色都在左脸这一侧，方便辨认。':`图是${st.right?'右':'左'}手，掌心对着自己。`}</p></div></div></div></div><div class="fp-body"><div class="fp-w fp-art">${sources(m)}</div></div>`}
+ return `<div class="fp-red"><div class="fp-w"><div class="fp-chips">${Object.keys(D.layers).map(n=>`<button data-layer="${n}" aria-pressed="${n===ln}">${n}</button>`).join('')}${k==='palm'?`<button data-flip="1">换成${st.right?'左':'右'}手</button>`:''}</div><p>${L.intro}</p>${pin}<div class="fp-stage"><div>${k==='face'?`<div class="fp-chips">${[[0,'对面视角'],[1,'镜中视角']].map(([v,t])=>`<button data-mirror="${v}" aria-pressed="${+!!st.mirror===v}">${t}</button>`).join('')}</div><p>${st.mirror?'镜中视角：蓝色一侧为自己的左脸，位于图的<b>左侧</b>，与照镜所见一致。适用于观察自己。':'对面视角：蓝色一侧为对方的左脸，位于图的<b>右侧</b>。适用于观察他人或照片。'}</p>`:''}<div class="fp-pic">${m.pic(st)}</div></div><div><div class="fp-card" aria-live="polite">${card}</div>${chips}<p style="margin:14px 0 0;font-size:15px">${k==='face'?'发簪和蓝色均位于左脸一侧，用于标示方向。':`图示为${st.right?'右':'左'}手，掌心朝向观察者。`}</p></div></div></div></div><div class="fp-body"><div class="fp-w fp-art">${sources(m)}</div></div>`}
 
 // ---- 认一认 ----
 function ask(m){const{D,st}=m,p=Rnd(D.parts),x=Rnd(p.o),old=st.q;if(old&&old.k===p.k&&old.a===x.v)return ask(m);
  const o=[x,...shuf(p.o.filter(y=>y!==x)).slice(0,3)];st.q={k:p.k,a:x.v,o:shuf(o).map(y=>y.v),rev:Math.random()<.5}}
 function quiz(m){const{D,st}=m;if(!st.q||!opt(D,st.q.k,st.q.a))ask(m);const q=st.q,d=q.p!=null,p=part(D,q.k),x=opt(D,q.k,q.a),cl=v=>d&&v===q.a?'ok':d&&v===q.p?'no':'';
- return `<div class="fp-body"><div class="fp-w"><h2>认一认</h2><p class="han fp-q">${q.rev?`哪一张是“${x.n}”？`:`这种${p.n}叫什么？`}</p>${q.rev?'':`<div class="fp-qp">${m.thumb(q.k,q.a)}</div>`}<div class="fp-opts ${q.rev?'pics':''}">${q.o.map((v,i)=>`<button data-ans="${v}" ${d?'disabled':''} class="${cl(v)}" ${q.rev?`aria-label="第 ${i+1} 张"`:''}>${q.rev?m.thumb(q.k,v)+(d?`<span>${opt(D,q.k,v).n}</span>`:''):opt(D,q.k,v).n}</button>`).join('')}</div><div aria-live="polite" style="min-height:120px;margin-top:18px">${d?`<p><b>${q.p===q.a?'答对了。':'答案是：'+x.n+'。'}</b>${x.s}</p><button class="fp-go" data-next="1">下一题</button>`:''}</div><p class="fp-k">${st.n?`这次答了 ${st.n} 题，对了 ${st.ok} 题。`:'只考认图，不考吉凶。'}</p></div></div>`}
+ return `<div class="fp-body"><div class="fp-w"><h2>识图练习</h2><p class="han fp-q">${q.rev?`下列图示中，哪一项为“${x.n}”？`:`图示的${p.n}属于哪一类？`}</p>${q.rev?'':`<div class="fp-qp">${m.thumb(q.k,q.a)}</div>`}<div class="fp-opts ${q.rev?'pics':''}">${q.o.map((v,i)=>`<button data-ans="${v}" ${d?'disabled':''} class="${cl(v)}" ${q.rev?`aria-label="第 ${i+1} 项"`:''}>${q.rev?m.thumb(q.k,v)+(d?`<span>${opt(D,q.k,v).n}</span>`:''):opt(D,q.k,v).n}</button>`).join('')}</div><div aria-live="polite" style="min-height:120px;margin-top:18px">${d?`<p><b>${q.p===q.a?'回答正确。':'回答有误，正确答案为“'+x.n+'”。'}</b>${x.s}</p><button class="fp-go" data-next="1">下一题</button>`:''}</div><p class="fp-k">${st.n?`本次已答 ${st.n} 题，正确 ${st.ok} 题。`:'练习仅涉及形态辨认。'}</p></div></div>`}
 
-const sources=({D,k})=>`<details class="fp-src"><summary>出处与可信度</summary><p>${tag('古')}　古代相书里能找到原文。只说明古人这样写过，不说明它是真的。</p>${k==='palm'?`<p>${tag('西')}　出自 20 世纪初的西洋手相书，下面有书名。</p>`:''}<p>${tag('通')}　现在普遍这样讲，但没有找到古籍原文。</p><p>${tag('异')}　不同的书或版本说法不一样。</p><ul>${D.src.map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a></li>`).join('')}</ul><p>${D.srcNote}</p>${D.study}</details>`;
+const sources=({D,k})=>`<details class="fp-src"><summary>出处与可信度</summary><p>${tag('古')}　古代相书中可查到原文，仅说明古籍有此记载，不代表其内容属实。</p>${k==='palm'?`<p>${tag('西')}　出自 20 世纪初的西洋手相著作，书名见下。</p>`:''}<p>${tag('通')}　现代普遍流传的说法，尚未找到古籍原文。</p><p>${tag('异')}　不同著作或版本的说法不一致。</p><ul>${D.src.map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a></li>`).join('')}</ul><p>${D.srcNote}</p>${D.study}</details>`;
 
-const VIEWS=[['me','看我的',mine],['types','看图学',types],['cases','案例',cases],['map','部位图',atlas],['quiz','认一认',quiz]];
+const VIEWS=[['me','观察',mine],['types','分类',types],['cases','案例',cases],['map','部位图',atlas],['quiz','练习',quiz]];
 const SAVED=['layer','age','right','mirror','me','step','part','kase'];
 function make(m){
  const{k,D}=m,st=m.st={layer:Object.keys(D.layers)[0],pick:0,age:28,right:false,mirror:false,me:{},step:'',part:'',open:null,kase:0,q:null,n:0,ok:0};let loaded;
