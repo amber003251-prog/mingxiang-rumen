@@ -30,7 +30,7 @@ layers:{
 ['审辨官','鼻子',[[200,266,30,48]],'古','','亦宜丰隆耸直有肉，端正不歪不偏。','端正、有肉。'],
 ['出纳官','嘴',[[200,360,46,20]],'古','','唇红齿白，两唇齐丰，人中深长，仰月弯弓。','唇形饱满，嘴角微微上扬。']]},
 五岳四渎:{intro:'古人把脸看成一片山河：高的地方是五座名山，有水的地方是四条大河。',items:[
-['南岳','额头，对应衡山',[[200,150,70,34]],'古','山要高，忌塌。','额为衡山（南岳）。','图是面对面看的，上南下北，和今天的地图正好相反。'],
+['南岳','额头，对应衡山',[[200,150,70,34]],'古','山要高，忌塌。','额为衡山（南岳）。','额头在上是南，下巴在下是北，和今天地图的上北下南相反。'],
 ['中岳','鼻子，对应嵩山',[[200,266,28,46]],'古','五岳的中心。','中岳要得高隆。','五岳讲究彼此呼应，叫“五岳相朝”，单独一处高不算好。'],
 ['东岳','左颧，对应泰山',[[288,280,24,20,1]],'古','被看的人自己的左边。','东岳须耸。','面对别人时，对方的左脸在您的右手边。照镜子时，左脸就在左边。'],
 ['西岳','右颧，对应华山',[[112,280,24,20,1]],'古','被看的人自己的右边。','','两边颧骨要相称。'],
@@ -99,12 +99,12 @@ const faceArt=`<defs><clipPath id="face-clip"><path d="M200 62C290 62 325 130 32
 const LB={命宫:[200,200],财帛:[200,296],兄弟:[143,188],田宅:[257,230],男女:[143,260],奴仆:[162,412],妻妾:[316,232],疾厄:[200,228],迁移:[292,166],官禄:[200,154],福德:[86,196],相貌:[200,326],采听官:[62,254],江渎:[62,254],保寿官:[143,190],监察官:[257,230],河渎:[143,229],中岳:[200,256],济渎:[200,300]};
 function facePic(st){
  const ln=layerOf(st),L=D.layers[ln];let z='',lb='';
- if(L.years){const y=yr(st.age),[x,yy]=y[3],pair=Math.abs(x-200)>3&&st.age<76;
-  z=YEARS.map(a=>`<circle cx="${a[3][0]}" cy="${a[3][1]}" r="2.6" fill="var(--ln)" opacity=".55"/>${Math.abs(a[3][0]-200)>3&&a[0]<76?`<circle cx="${400-a[3][0]}" cy="${a[3][1]}" r="2.6" fill="var(--ln)" opacity=".55"/>`:''}`).join('')+[x,...(pair?[400-x]:[])].map(v=>`<circle cx="${v}" cy="${yy}" r="13" fill="#ffcb1f" fill-opacity=".85" stroke="#d1220f" stroke-width="3"/>`).join('')}
+ if(L.years){const y=yr(st.age),[x,yy]=y[3],pair=Math.abs(x-200)>3;
+  z=YEARS.map(a=>`<circle cx="${a[3][0]}" cy="${a[3][1]}" r="2.6" fill="var(--ln)" opacity=".55"/>${Math.abs(a[3][0]-200)>3?`<circle cx="${400-a[3][0]}" cy="${a[3][1]}" r="2.6" fill="var(--ln)" opacity=".55"/>`:''}`).join('')+[x,...(pair?[400-x]:[])].map(v=>`<circle cx="${v}" cy="${yy}" r="13" fill="#ffcb1f" fill-opacity=".85" stroke="#d1220f" stroke-width="3"/>`).join('')}
  else if(ln==='三停')L.items.forEach((t,i)=>{const[y,h]=[[106,94],[200,112],[312,120]][i];z+=`<g class="fp-z ${i===st.pick?'on':''}" data-i="${i}"><rect class="fp-band" clip-path="url(#face-clip)" x="60" y="${y}" width="280" height="${h}"/></g>`;lb+=label(200,[150,262,402][i],t[0],i,i===st.pick)});
- else{L.items.forEach((t,i)=>{const on=i===st.pick;
-  if(t[0]!=='相貌'||on)z+=`<g class="fp-z ${on?'on':''}" data-i="${i}">${t[2].flatMap(([x,y,rx,ry,one])=>[x,...(Math.abs(x-200)>3&&!one?[400-x]:[])].map(v=>`<ellipse cx="${v}" cy="${y}" rx="${rx}" ry="${ry}" ${t[0]==='相貌'?'style="fill-opacity:.25"':''}/>`)).join('')}</g>`;
-  if(t[0]==='相貌')return;const p=LB[t[0]]||t[2][0];lb+=label(p[0],p[1],t[0],i,on)})}
- return `<svg viewBox="0 -22 400 532" role="img" aria-label="正面脸部图，标出${ln}的位置">${faceArt}${z}${lb}</svg>`}
-function yearCard(st,tag){const y=yr(st.age);return `<h3 class="han">虚岁 ${st.age}：${y[2]}</h3><p>${tag('古')}　${y[4]}</p><p>${y[0]===y[1]?'这个部位只管这一岁。':`这一处管 ${y[0]} 到 ${y[1]} 岁。`}${Math.abs(y[3][0]-200)>3&&st.age<76?'部位左右成对，传统上男先看左、女先看右，图上两边都标了出来。':''}</p><p class="fp-k">虚岁一般等于今年减出生年再加一。小部位的具体落点，各种图略有出入。</p>`}
+ else{L.items.forEach((t,i)=>{const on=i===st.pick,side=t[2][0][4],fx=x=>side&&st.mirror?400-x:x;
+  if(t[0]!=='相貌'||on)z+=`<g class="fp-z ${on?'on':''}" data-i="${i}">${t[2].flatMap(([x,y,rx,ry,one])=>[fx(x),...(Math.abs(x-200)>3&&!one?[400-x]:[])].map(v=>`<ellipse cx="${v}" cy="${y}" rx="${rx}" ry="${ry}" ${t[0]==='相貌'?'style="fill-opacity:.25"':''}/>`)).join('')}</g>`;
+  if(t[0]==='相貌')return;const p=LB[t[0]]||t[2][0];lb+=label(fx(p[0]),p[1],t[0],i,on)})}
+ return `<svg viewBox="0 -22 400 532" role="img" aria-label="正面脸部图，标出${ln}的位置，图的左边是${st.mirror?'左脸':'右脸'}">${faceArt}${z}${lb}<g fill="var(--ink,#231513)" font-size="19" font-weight="700" text-anchor="middle"><text x="40" y="14">${st.mirror?'左脸':'右脸'}</text><text x="360" y="14">${st.mirror?'右脸':'左脸'}</text></g></svg>`}
+function yearCard(st,tag){const y=yr(st.age);return `<h3 class="han">虚岁 ${st.age}：${y[2]}</h3><p>${tag('古')}　${y[4]}</p><p>${y[0]===y[1]?'这个部位只管这一岁。':`这一处管 ${y[0]} 到 ${y[1]} 岁。`}${Math.abs(y[3][0]-200)>3?st.age<76?'部位左右成对，传统上男先看左、女先看右，图上两边都标了出来。':'从 76 岁起按地支绕脸一圈，先走左脸还是右脸，我们没有找到明确的出处，所以图上两边都标。':''}</p><p class="fp-k">虚岁一般等于今年减出生年再加一。小部位的具体落点，各种图略有出入。</p>`}
 window.FACE=FP.make({k:'face',D,pic:facePic,yearCard,years:YEARS})}
