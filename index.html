@@ -7,6 +7,7 @@
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c0261a"><meta name="apple-mobile-web-app-title" content="命相入门">
 <link rel="stylesheet" href="fp.css?v=15ddb474"><link rel="stylesheet" href="taluo.css?v=3a720482">
 <style>
+.my{max-width:800px}.my-c{border:1px solid var(--line)!important;border-radius:6px;background:var(--slip);padding:0 16px;margin:0 0 12px}.my-c[open]{padding-bottom:10px}.my-raw{padding:14px 16px}.my-c summary .han{font-size:19px}.my-k{display:inline-block;margin-left:10px;padding:0 8px;border-radius:4px;background:var(--hi);font-size:14px;line-height:1.7;vertical-align:2px}.my p,.my li{overflow-wrap:anywhere}.my-l{white-space:pre-wrap}.my ul{margin:0 0 12px;padding-left:1.3em}.my-note{margin-top:26px;padding:14px 16px;background:var(--tint);border-radius:6px}
 :root{color-scheme:light;--bg:#fff;--ink:#231513;--soft:#6b5652;--line:#e6d9d6;--red:#c0261a;--rt:#b32116;--yel:#ffcb1f;--hi:#ffe58a;--slip:#fff;--tint:#fdf0ee;
 --木:#19753a;--火:#c0261a;--土:#8c5f00;--金:#5f6670;--水:#1b4c9e}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1a1110;--ink:#f6e9e4;--soft:#c3aba5;--line:#46302d;--red:#861a12;--rt:#ff8e7f;--hi:#5b4300;--slip:#241816;--tint:#2a1b19;--木:#6fcf8c;--火:#ff8573;--土:#e6b34d;--金:#c9d0da;--水:#86b3ff}}
@@ -21,7 +22,7 @@ h1{font-size:clamp(32px,6vw,46px);margin:0}h2{font-size:clamp(25px,4vw,34px);mar
 header{padding:18px 0 0}
 .top{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between}
 nav{position:sticky;top:0;z-index:5;background:var(--red);padding:10px 0}
-nav .wrap{display:flex;gap:6px}nav .mods{gap:4px;margin-bottom:6px;overflow-x:auto;scrollbar-width:none;position:relative}nav .mods a{flex:1 0 58px}nav .mods a{font-family:"Noto Serif SC","Songti SC",STSong,serif;font-weight:900;font-size:20px;line-height:26px;border-radius:0;border-bottom:4px solid transparent;padding:6px 4px}nav .mods a[aria-current]{background:none;color:#fff;border-color:var(--yel)}
+nav .wrap{display:flex;gap:6px}nav .mods{gap:4px;margin-bottom:6px;overflow-x:auto;scrollbar-width:none;position:relative}nav .mods a{flex:1 0 50px}nav .mods a{font-family:"Noto Serif SC","Songti SC",STSong,serif;font-weight:900;font-size:20px;line-height:26px;border-radius:0;border-bottom:4px solid transparent;padding:6px 4px}nav .mods a[aria-current]{background:none;color:#fff;border-color:var(--yel)}
 nav a{flex:1;max-width:150px;text-align:center;color:#fff;text-decoration:none;padding:9px 4px;min-height:44px;border-radius:6px}
 nav a[aria-current]{background:var(--yel);color:#231513;font-weight:700}
 button,select,input{font:inherit;color:inherit}
@@ -143,5 +144,5 @@ button:disabled{opacity:.4}
 <section id="v-fp" hidden></section>
 </main>
 <footer class="red"><div class="wrap"><p>八字、面相、手相和塔罗都是传统文化，没有科学证据证明它们能预测人生。拿来了解古人的思路很有意思，但健康、婚姻、钱财上的决定请不要靠它们。</p><p style="margin:0">八字的节气与农历数据来自开源项目 lunar-javascript（<a href="lunar-LICENSE.txt" style="color:inherit">MIT 许可</a>）。可排 1902 至 2098 年。</p></div></footer>
-<script src="lunar.js?v=dbd3d2e8"></script><script src="engine.js?v=5eded792"></script><script src="content.js?v=ed3a8ef7"></script><script src="analysis.js?v=05c5437b"></script><script src="scene.js?v=41f40826"></script><script src="reading.js?v=2d750569"></script><script src="cases.js?v=5ee3ad00"></script><script src="people.js?v=4d9442d0"></script><script src="units.js?v=2beecfc0"></script><script src="terms.js?v=95114b7b"></script><script src="fp-core.js?v=3b89d3ad"></script><script src="face.js?v=6bc64100"></script><script src="palm-img.js?v=d78721e9"></script><script src="palm.js?v=3542cd48"></script><script src="tarot-data.js?v=300a97cd"></script><script src="taluo.js?v=1573d062"></script><script src="daily.js?v=a3c1cd12"></script><script src="app.js?v=5b59c17d"></script>
+<script src="lunar.js?v=dbd3d2e8"></script><script src="engine.js?v=5eded792"></script><script src="content.js?v=ed3a8ef7"></script><script src="analysis.js?v=05c5437b"></script><script src="scene.js?v=41f40826"></script><script src="reading.js?v=2d750569"></script><script src="cases.js?v=5ee3ad00"></script><script src="people.js?v=4d9442d0"></script><script src="units.js?v=2beecfc0"></script><script src="terms.js?v=95114b7b"></script><script src="fp-core.js?v=3b89d3ad"></script><script src="face.js?v=6bc64100"></script><script src="palm-img.js?v=d78721e9"></script><script src="palm.js?v=3542cd48"></script><script src="tarot-data.js?v=300a97cd"></script><script src="taluo.js?v=1573d062"></script><script src="daily.js?v=2669555c"></script><script src="mine.js?v=ecc22b65"></script><script src="app.js?v=7bce8acb"></script>
 </body></html>

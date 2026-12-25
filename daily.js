@@ -69,7 +69,7 @@ function look(el){
  <div class="day-grid" role="img" aria-label="最近四周的记录，颜色越深做得越多">${ks.map(k=>`<div class="l${lv(k)}${k===key()?' t':''}">${+k.slice(8)}</div>`).join('')}</div><p class="k">颜色越深，当天做得越多；带框的是今天。空着的日子不算失败，接着做就好。</p>
  ${h?`<div class="mine"><b>正在练：</b>${esc(h)}<br>最近七天做到 ${wk} 天。${wk>=5?'已经挺稳了，可以继续，也可以换一件新的。':wk?'有开始就好。如果总做不到，把它改得更小一点。':'还没开始也没关系。是不是太大了？可以改小一点。'}<div class="chips" style="margin:10px 0 0"><button data-act="edit">改一改</button></div></div>`:''}
  <h2 style="margin-top:34px">写过的话</h2>${notes.length?notes.slice(0,60).map(k=>`<div class="day-note"><b>${cn(k)}</b><p>${esc(x[k].t).replace(/\n/g,'<br>')}</p></div>`).join(''):'<p>还没有。在“今天”里写一句，就会出现在这里。</p>'}
- <h2 style="margin-top:34px">备份</h2><p>生日、进度和写过的话都只在这台设备里。换手机或清理浏览器前，先备份一次。</p><div class="chips"><button class="go" data-act="copy">复制备份</button><button data-act="paste">恢复备份</button></div><p id="day-msg" role="status"></p><div id="day-bk" hidden><label for="day-code" id="day-bl"></label><textarea id="day-code" rows="4"></textarea><div class="chips"><button class="go" id="day-rs" data-act="restore">恢复</button></div></div>
+ <h2 style="margin-top:34px">备份</h2><p>生日、进度、写过的话和“我的解读”都只在这台设备里。换手机或清理浏览器前，先备份一次。</p><div class="chips"><button class="go" data-act="copy">复制备份</button><button data-act="paste">恢复备份</button></div><p id="day-msg" role="status"></p><div id="day-bk" hidden><label for="day-code" id="day-bl"></label><textarea id="day-code" rows="4"></textarea><div class="chips"><button class="go" id="day-rs" data-act="restore">恢复</button></div></div>
  <p class="k">如果心里一直很难受，或者影响到吃饭睡觉，请和信得过的人说说，也可以找医生。</p></div></div>`}
 function mounter(draw){return(el,a)=>{api=a;const D=()=>draw(el);let sure=false;
  el.onclick=async e=>{const b=e.target.closest('button');if(!b)return;const{act,like,v}=b.dataset,$=i=>el.querySelector('#'+i);
@@ -82,7 +82,7 @@ function mounter(draw){return(el,a)=>{api=a;const D=()=>draw(el);let sure=false;
   else if(act==='birth')ctx.birth();
   else if(act==='edit'){habitEdit=true;if(draw===now){D();$('day-own').focus()}else ctx.go('day-now')}
   else if(act==='own'){const t=$('day-own').value.trim();if(t){api.set('habit',t);habitEdit=false;D()}}
-  else if(act==='copy'){const t=ctx.backup();try{await navigator.clipboard.writeText(t);$('day-msg').textContent='已复制。请粘贴到备忘录里存好。里面有您的生日和写过的话，不要发给别人。'}catch{$('day-bk').hidden=false;$('day-rs').hidden=true;$('day-bl').textContent='请长按全选，复制下面的文字';$('day-code').value=t;$('day-code').select()}}
+  else if(act==='copy'){const t=ctx.backup();try{await navigator.clipboard.writeText(t);$('day-msg').textContent='已复制。请粘贴到备忘录里存好。里面有您的生日、写过的话和“我的解读”，不要发给别人。'}catch{$('day-bk').hidden=false;$('day-rs').hidden=true;$('day-bl').textContent='请长按全选，复制下面的文字';$('day-code').value=t;$('day-code').select()}}
   else if(act==='paste'){sure=false;$('day-bk').hidden=false;$('day-rs').hidden=false;$('day-rs').textContent='恢复';$('day-bl').textContent='把备份的文字粘贴到这里';$('day-code').value='';$('day-code').focus()}
   else if(act==='restore'){const t=$('day-code').value;const bad=ctx.check(t);if(bad){$('day-msg').textContent=bad;return}
    if(!sure){sure=true;b.textContent='会盖掉现在的记录，再点一次确定';return}ctx.restore(t)}};

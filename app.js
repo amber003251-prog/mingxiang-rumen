@@ -210,12 +210,12 @@ $('topics').onclick=e=>{const t=e.target.closest('button');if(t){if(t.dataset.t=
 $('tables').innerHTML=`<div><h3>十天干</h3>${T.gan()}<h3>五行旺相休囚死</h3>${T.state()}<h3>合冲刑害</h3>${T.rel()}</div><div><h3>十二地支</h3>${T.zhi()}<h3>十神</h3>${T.tinfo()}</div>`;
 // 导航：八字的五个页面写在 index.html；面相、手相的页面由 face.js、palm.js 提供
 const BZ=[['chart','解读'],['learn','学'],['cases','名人'],['quiz','练习'],['tables','名词']],FPM=Object.fromEntries(SUBJ.map(([k,,,m])=>[k,m()]).filter(x=>x[1]));
-const TOP=[['bz','chart','八字'],...SUBJ.filter(x=>FPM[x[0]]).map(x=>[x[0],x[0],x[1]]),['day','day-now','每日']];
+const TOP=[['bz','chart','八字'],...SUBJ.filter(x=>FPM[x[0]]).map(x=>[x[0],x[0],x[1]]),['day','day-now','每日'],['my','my-read','我的']];
 $('mods').innerHTML=TOP.map(x=>`<a href="#${x[1]}">${x[2]}</a>`).join('');
-const LEAD={day:'每天一点，慢慢变好',bz:'把八个字，看成一幅画',...Object.fromEntries(SUBJ.map(x=>[x[0],x[2]]))};
-const fpMem={},api={gloss:e=>gloss(e,S.view.split('-')[0]==='day'?'':S.view.split('-')[0]),get:k=>fpMem[k]??store.get('bz-fp-'+k),set:(k,v)=>{fpMem[k]=v;store.set('bz-fp-'+k,v)}};
+const LEAD={my:'只有您自己看得到',day:'每天一点，慢慢变好',bz:'把八个字，看成一幅画',...Object.fromEntries(SUBJ.map(x=>[x[0],x[2]]))};
+const fpMem={},api={gloss:e=>{const k=S.view.split('-')[0];gloss(e,FPM[k]&&SUBJ.some(x=>x[0]===k)?k:'')},get:k=>fpMem[k]??store.get('bz-fp-'+k),set:(k,v)=>{fpMem[k]=v;store.set('bz-fp-'+k,v)}};
 // 备份：只认这些键
-const BK=['bz-cur','bz-saved','bz-done','bz-u','bz-wrong','bz-fp-day','bz-fp-habit','bz-fp-like',...SUBJ.map(x=>'bz-fp-'+x[0])],HEAD='命相入门备份：';
+const BK=['bz-cur','bz-saved','bz-done','bz-u','bz-wrong','bz-fp-day','bz-fp-habit','bz-fp-like','bz-fp-my',...SUBJ.map(x=>'bz-fp-'+x[0])],HEAD='命相入门备份：';
 const unpack=t=>{const i=t.indexOf('{'),o=JSON.parse(t.slice(i,t.lastIndexOf('}')+1));if(!t.includes(HEAD)||typeof o!=='object')throw 0;if(o['bz-cur'])cast(toCast(o['bz-cur']));return o};
 const go=h=>{location.hash=h};
 const DAY=window.DAILY({chart:()=>c,demo:()=>!!S.b.demo,go,
@@ -227,7 +227,7 @@ const DAY=window.DAILY({chart:()=>c,demo:()=>!!S.b.demo,go,
  check:t=>{try{unpack(t);return ''}catch{return '这段文字不完整，或不是本工具的备份。请重新复制全部文字。'}},
  restore:t=>{const o=unpack(t);for(const k of BK)if(o[k]!=null){store.set(k,o[k]);if(k.startsWith('bz-fp-'))fpMem[k.slice(6)]=o[k]}
   S.b=store.get('bz-cur')||DEMO;S.saved=store.get('bz-saved')||[];S.done=store.get('bz-done')||[];S.ud=store.get('bz-u')||[];S.wrong=store.get('bz-wrong')||[];S.pick=[2,0];S.rd={i:0,all:S.rd.all};S.luck=S.year=null;chart();go('day-now')}});
-FPM.day=DAY;
+FPM.day=DAY;FPM.my=window.MINE({go});
 function route(){const h=location.hash.slice(1)||'chart',[mk0,vid]=h.split('-'),M=FPM[mk0],fv=M&&(M.views.find(x=>x.id===vid)||M.views[0]);
  const mod=fv?mk0:'bz',v=fv?mk0+'-'+fv.id:BZ.some(x=>x[0]===h)?h:'chart',ch=S.view&&S.view!==v;S.view=v;
  for(const[x]of BZ)$('v-'+x).hidden=x!==v;$('v-fp').hidden=!fv;
