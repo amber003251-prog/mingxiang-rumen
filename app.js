@@ -210,7 +210,7 @@ $('topics').onclick=e=>{const t=e.target.closest('button');if(t){if(t.dataset.t=
 $('tables').innerHTML=`<div><h3>十天干</h3>${T.gan()}<h3>五行旺相休囚死</h3>${T.state()}<h3>合冲刑害</h3>${T.rel()}</div><div><h3>十二地支</h3>${T.zhi()}<h3>十神</h3>${T.tinfo()}</div>`;
 // 导航：八字的五个页面写在 index.html；面相、手相的页面由 face.js、palm.js 提供
 const BZ=[['chart','解读'],['learn','学'],['cases','名人'],['quiz','练习'],['tables','名词']],FPM={face:window.FACE,palm:window.PALM};
-const LEAD={day:'学一点，做一点，慢慢变好',bz:'把八个字，看成一幅画',face:'先认部位，再看古人怎么说',palm:'先认手形和掌纹，再看古人怎么说'};
+const LEAD={day:'每天一点，慢慢变好',bz:'把八个字，看成一幅画',face:'先看图，再读脸',palm:'先看图，再读手'};
 const fpMem={},api={gloss:e=>gloss(e,S.view.split('-')[0]==='day'?'':S.view.split('-')[0]),get:k=>fpMem[k]??store.get('bz-fp-'+k),set:(k,v)=>{fpMem[k]=v;store.set('bz-fp-'+k,v)}};
 // 备份：只认这些键
 const BK=['bz-cur','bz-saved','bz-done','bz-u','bz-wrong','bz-fp-day','bz-fp-habit','bz-fp-like','bz-fp-face','bz-fp-palm'],HEAD='命相入门备份：';
