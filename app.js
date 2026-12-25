@@ -7,7 +7,7 @@ const CITY=('北京 116.4,上海 121.5,天津 117.2,重庆 106.5,石家庄 114.5
 const ZONES=[['北京时间（中国大陆）','Asia/Shanghai'],...CITY.slice(37).map(c=>[c[0]+'时间',c[2]])];
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const DEMO={demo:true,name:'',cal:'公历',sex:'女',y:1995,m:8,d:20,h:9,mi:30,noHour:false,leap:false,city:'北京',lon:116.4,zone:'Asia/Shanghai',zi:'23',solar:false};
-const S={b:store.get('bz-cur')||DEMO,saved:store.get('bz-saved')||[],done:store.get('bz-done')||[],les:0,pick:[2,0],luck:null,year:null,wx:'木',topic:'全部',right:0,total:0,draft:null};
+const S={b:store.get('bz-cur')||DEMO,saved:store.get('bz-saved')||[],done:store.get('bz-done')||[],wrong:store.get('bz-wrong')||[],les:0,pick:[2,0],luck:null,year:null,wx:'木',topic:'学过的',right:0,total:0,draft:null};
 let c,q;
 
 // 表单
@@ -66,7 +66,7 @@ function chart(){
  $('notes').innerHTML=n.map(t=>`<li>${esc(t)}</li>`).join('');
  say();steps();luck();if(S.view==='learn')lesson();
 }
-$('saved').onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.del){S.saved=S.saved.filter(x=>JSON.stringify(x)!==JSON.stringify(S.b));store.set('bz-saved',S.saved);S.b=S.saved[0]||DEMO}else S.b=S.saved[t.dataset.i];store.set('bz-cur',S.b);S.pick=[2,0];S.luck=S.year=null;openForm(false);chart()};
+$('saved').onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.del){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='再点一次删除';return}S.saved=S.saved.filter(x=>JSON.stringify(x)!==JSON.stringify(S.b));store.set('bz-saved',S.saved);S.b=S.saved[0]||DEMO}else S.b=S.saved[t.dataset.i];store.set('bz-cur',S.b);S.pick=[2,0];S.luck=S.year=null;openForm(false);chart()};
 $('slips').onclick=e=>{const t=e.target.closest('[data-p]');if(t){S.pick=[+t.dataset.p[0],+t.dataset.p[1]];say()}};
 function say(){let[i,k]=S.pick;if(!c.p[i])[i,k]=S.pick=[2,0];
  document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===`${i}${k}`));
@@ -95,9 +95,11 @@ function steps(){
  ['定格局',`<p><b>${pt.name}</b>。${pt.why}。</p>${pt.alt?`<p>${pt.alt}。</p>`:''}<p class="k">规则：先看月支藏的字，谁透出天干就取谁，主气优先；都不透就取主气。会局等变化这里没有算进去。</p>`],
  ['看需要什么',`${nd.fu.length?`<p>按扶抑，日主${v}，可以找：</p>${nd.fu.map(([w,t])=>`<p>${han(w,w)}（${t}）：${nd.at(w)}。</p>`).join('')}`:'<p>按扶抑，强弱难定，先不急着选。把说它强和说它弱的理由各列一遍，再看哪边更站得住。</p>'}<p>${nd.tiao?`按调候，生在${nd.tiao==='火'?'冬天，要火来暖':'夏天，要水来润'}：${nd.at(nd.tiao)}。`:'按调候，春秋两季冷暖不极端，一般不是重点。'}${nd.agree===true?'两条思路有相同的答案，判断比较稳。':nd.agree===false?'两条思路答案不同，要取舍，这正是各派分歧的地方。':''}</p><p class="k">这是可以考虑的方向，不是定论。</p>${nh}`],
  ['看大运',`<p>${li<0?'第一步':'现在走的'}大运是<b>${L.gz}</b>（${L.from}年起）。</p><p>天干${lv.g}。</p><p>地支${lv.z}。</p><p>${lv.m.length?'和原盘：'+lv.m.join('、')+'。':'和原盘没有明显的合冲。'}</p><p class="k">天干地支分开看，常常一半合适一半不合适。流年也用同样的办法。</p>`]
- ].map(([t,h],i)=>`<div><h3>第${'一二三四五六七八九'[i]}步　${t}</h3>${h}</div>`).join('');
+ ].map(([t,h],i)=>{const k=[2,5,5,1,4,6,7,7,7][i];return `<details class="st"${i<3?' open':''}><summary>第${'一二三四五六七八九'[i]}步　${t}</summary>${h}<button class="ls" data-les="${k}">学这一步：第 ${ORD.indexOf(k)+1} 课</button></details>`}).join('');
  $('sum').innerHTML=story(c,L).map(x=>`<p>${x}</p>`).join('')+nh}
 
+$('steps').onclick=e=>{const t=e.target.closest('[data-les]');if(t){S.les=+t.dataset.les;location.hash='learn'}};
+$('allst').onclick=()=>$('steps').querySelectorAll('details').forEach(d=>d.open=true);
 function luck(){
  const ny=nowYear(),s=c.start,t=s.date;
  $('luckinfo').innerHTML=`大运${c.fwd?'顺':'逆'}推，出生后约${s.y}年${s.m}个月起运，大约在${t.getUTCFullYear()}年${t.getUTCMonth()+1}月。之后十年一换，下面标的是周岁。`;
@@ -118,7 +120,7 @@ function lesson(){
  const i=S.les,l=LESSONS[i],d=S.done;
  $('toc').innerHTML=ORD.map((k,n)=>{const x=LESSONS[k];return `<li><button data-i="${k}" ${k===i?'aria-current="true"':''}>${n+1}. ${x.t}${d.includes(k)?' ✓':''}</button></li>`}).join('');
  $('lesson').innerHTML=`<h2>${l.t}</h2>${l.b({...c,demo:S.b.demo})}<div class="mine"><b>${S.b.demo?'对照示例盘':'对照您的盘'}</b><br>${l.m(c)}</div><div class="chips"><button class="go" id="ok">${d.includes(i)?'取消“学会了”':'学会了'}</button>${l.q?`<button id="toq">练${l.q}</button>`:''}${ORD.indexOf(i)<ORD.length-1?'<button id="nx">下一课</button>':''}</div>`;
- $('ok').onclick=()=>{S.done=d.includes(i)?d.filter(x=>x!==i):[...d,i];store.set('bz-done',S.done);lesson()};
+ $('ok').onclick=()=>{S.done=d.includes(i)?d.filter(x=>x!==i):[...d,i];store.set('bz-done',S.done);if(S.done.includes(i))DAY.mark(api,'l');lesson()};
  if($('toq'))$('toq').onclick=()=>{S.topic=l.q;ask();location.hash='quiz'};
  if($('nx'))$('nx').onclick=()=>{S.les=ORD[ORD.indexOf(i)+1];lesson();scrollTo(0,0)};
  if($('wxsvg'))wheel();
@@ -157,34 +159,52 @@ const QZ={
  配合:()=>{const x=R(COMBO);return mk(`“${x.how}”，这种配合叫什么？`,x.n,COMBO.map(y=>y.n),x.when+'。')}
 };
 const WQ='整盘';
-function ask(){if(S.topic===WQ){q={k:WQ,...wholeQuiz(mk,R)};return quiz()}const k=S.topic==='全部'?R(Object.keys(QZ)):S.topic;q=QZ[k]();q.k=k;quiz()}
+// “学过的”只出已学课程的题；答错的进错题本，再答对就移出
+const known=()=>{const t=S.done.map(i=>LESSONS[i]?.q).filter(x=>QZ[x]);if(t.includes('地支'))t.push('藏干');return t.length?t:['五行']};
+const keep=(x,ok)=>{const y=S.wrong.filter(z=>z.q!==x.q);S.wrong=(ok?y:[{q:x.q,a:x.a,why:x.why,o:x.o,k:x.k},...y]).slice(0,50);store.set('bz-wrong',S.wrong)};
+function ask(){if(S.topic==='错题'){const l=S.wrong.length>1&&q?S.wrong.filter(x=>x.q!==q.q):S.wrong,x=l.length?R(l):null;q=x?{...x,o:shuf(x.o)}:{k:'空'};return quiz()}if(S.topic===WQ){q={k:WQ,...wholeQuiz(mk,R)};return quiz()}const k=S.topic==='全部'?R(Object.keys(QZ)):S.topic==='学过的'?R(known()):S.topic;q=QZ[k]();q.k=k;quiz()}
 function whole(){const x=cast({...DEMO,...q.b}),t=q.qs[q.i],done=t&&t.pick!==undefined,end=q.i>=q.qs.length,ok=q.qs.filter(y=>y.pick===y.a).length;
  $('quiz').innerHTML=mini(x,end)+(end?`<p class="q han" style="min-height:0">六题对了 ${ok} 题</p>${q.qs.map((y,n)=>`<p>${y.pick===y.a?'✓':'✗'} ${n+1}. ${y.q}<b>${y.a}</b></p>`).join('')}<div class="mine"><b>连成一段话</b><br>${story(x).join('')}</div><div class="chips"><button class="go" id="nq">换一张盘</button><button id="wo">在排盘里打开</button></div>`:`<p class="k">第 ${q.i+1} 题，共 ${q.qs.length} 题</p><p class="q han">${t.q}</p><div class="opts">${t.o.map(o=>`<button ${done?'disabled':''} class="${done&&o===t.a?'ok':done&&o===t.pick?'no':''}">${o}</button>`).join('')}</div><div aria-live="polite" style="min-height:120px;margin-top:18px">${done?`<p><b>${t.pick===t.a?'答对了。':'答案是'+t.a+'。'}</b>${t.why}</p><button class="go" id="nq">${q.i<q.qs.length-1?'下一题':'看总结'}</button>`:''}</div>`);
  if($('nq')){$('nq').onclick=()=>{if(end)return ask();q.i++;whole()};if(done)$('nq').focus({preventScroll:true})}
  if($('wo'))$('wo').onclick=()=>{S.b={...DEMO,...q.b};S.pick=[2,0];S.luck=S.year=null;openForm(false);chart();location.hash='chart'}}
 function quiz(){
- $('topics').innerHTML=['全部',...Object.keys(QZ),WQ].map(t=>`<button aria-pressed="${t===S.topic}">${t}</button>`).join('');
+ $('topics').innerHTML=['学过的','错题','全部',...Object.keys(QZ),WQ].map(t=>`<button data-t="${t}" aria-pressed="${t===S.topic}">${t}${t==='错题'&&S.wrong.length?' '+S.wrong.length:''}</button>`).join('');
  if(q.k===WQ)return whole();
+ if(q.k==='空'){$('quiz').innerHTML='<p>没有错题。答错的题会自动收到这里，再答对就移出去。</p>';return}
  const done=q.pick!==undefined;
- $('quiz').innerHTML=`<p class="q han">${q.q}</p><div class="opts">${q.o.map(o=>`<button ${done?'disabled':''} class="${done&&o===q.a?'ok':done&&o===q.pick?'no':''}">${o}</button>`).join('')}</div><div aria-live="polite" style="min-height:120px;margin-top:18px">${done?`<p><b>${q.pick===q.a?'答对了。':'答案是'+q.a+'。'}</b>${q.why}</p><button class="go" id="nq">下一题</button>`:''}</div><p class="k">${S.total?`这次答了 ${S.total} 题，对了 ${S.right} 题。`:'每题答完都会告诉您为什么。'}</p>`;
+ $('quiz').innerHTML=`<p class="q han">${q.q}</p><div class="opts">${q.o.map(o=>`<button ${done?'disabled':''} class="${done&&o===q.a?'ok':done&&o===q.pick?'no':''}">${o}</button>`).join('')}</div><div aria-live="polite" style="min-height:120px;margin-top:18px">${done?`<p><b>${q.pick===q.a?'答对了。':'答案是'+q.a+'。'}</b>${q.why}</p><button class="go" id="nq">下一题</button>`:''}</div><p class="k">${S.total?`这次答了 ${S.total} 题，对了 ${S.right} 题。${S.topic==='学过的'?'每学会一课，这里就会多出一类题。':''}`:'每题答完都会告诉您为什么。'}</p>`;
  if(done){$('nq').onclick=ask;$('nq').focus({preventScroll:true})}}
-$('quiz').onclick=e=>{const t=e.target.closest('.opts button');if(!t)return;if(q.k===WQ){const w=q.qs[q.i];if(w.pick===undefined){w.pick=t.textContent;whole()}return}if(q.pick!==undefined)return;q.pick=t.textContent;S.total++;if(q.pick===q.a)S.right++;quiz()};
-$('topics').onclick=e=>{const t=e.target.closest('button');if(t){S.topic=t.textContent;ask()}};
+$('quiz').onclick=e=>{const t=e.target.closest('.opts button');if(!t)return;if(q.k===WQ){const w=q.qs[q.i];if(w.pick===undefined){w.pick=t.textContent;DAY.mark(api,'q');whole()}return}if(q.pick!==undefined)return;q.pick=t.textContent;S.total++;if(q.pick===q.a)S.right++;keep(q,q.pick===q.a);DAY.mark(api,'q');quiz()};
+$('topics').onclick=e=>{const t=e.target.closest('button');if(t){S.topic=t.dataset.t;ask()}};
 
 $('tables').innerHTML=`<div><h3>十天干</h3>${T.gan()}<h3>五行旺相休囚死</h3>${T.state()}<h3>合冲刑害</h3>${T.rel()}</div><div><h3>十二地支</h3>${T.zhi()}<h3>十神</h3>${T.tinfo()}</div>`;
 // 导航：八字的五个页面写在 index.html；面相、手相的页面由 face.js、palm.js 提供
 const BZ=[['chart','排盘'],['learn','课程'],['cases','实例'],['quiz','练习'],['tables','速查']],FPM={face:window.FACE,palm:window.PALM};
-const LEAD={bz:'先排一张盘，再一个字一个字看懂',face:'先认部位，再看古人怎么说',palm:'先认手形和掌纹，再看古人怎么说'};
+const LEAD={day:'学一点，做一点，慢慢变好',bz:'先排一张盘，再一个字一个字看懂',face:'先认部位，再看古人怎么说',palm:'先认手形和掌纹，再看古人怎么说'};
 const fpMem={},api={get:k=>fpMem[k]??store.get('bz-fp-'+k),set:(k,v)=>{fpMem[k]=v;store.set('bz-fp-'+k,v)}};
-function route(){const h=location.hash.slice(1),[mk0,vid]=h.split('-'),M=FPM[mk0],fv=M&&(M.views.find(x=>x.id===vid)||M.views[0]);
+// 备份：只认这些键
+const BK=['bz-cur','bz-saved','bz-done','bz-wrong','bz-fp-day','bz-fp-habit','bz-fp-like','bz-fp-face','bz-fp-palm'],HEAD='命相入门备份：';
+const unpack=t=>{const i=t.indexOf('{'),o=JSON.parse(t.slice(i,t.lastIndexOf('}')+1));if(!t.includes(HEAD)||typeof o!=='object')throw 0;if(o['bz-cur'])cast(toCast(o['bz-cur']));return o};
+const go=h=>{location.hash=h};
+const DAY=window.DAILY({chart:()=>c,demo:()=>!!S.b.demo,go,
+ nextLesson:()=>{const k=ORD.find(i=>!S.done.includes(i));return k===undefined?null:{n:ORD.indexOf(k)+1,t:LESSONS[k].t}},
+ goLesson:()=>{const k=ORD.find(i=>!S.done.includes(i));if(k!==undefined)S.les=k;go('learn')},
+ startQuiz:()=>{S.topic='学过的';ask();go('quiz')},
+ birth:()=>{go('chart');if($('form').hidden)$('edit').click()},
+ backup:()=>{const o={};for(const k of BK){const v=k.startsWith('bz-fp-')?api.get(k.slice(6)):store.get(k);if(v!=null)o[k]=v}return HEAD+JSON.stringify(o)},
+ check:t=>{try{unpack(t);return ''}catch{return '这段文字不完整，或不是本工具的备份。请重新复制全部文字。'}},
+ restore:t=>{const o=unpack(t);for(const k of BK)if(o[k]!=null){store.set(k,o[k]);if(k.startsWith('bz-fp-'))fpMem[k.slice(6)]=o[k]}
+  S.b=store.get('bz-cur')||DEMO;S.saved=store.get('bz-saved')||[];S.done=store.get('bz-done')||[];S.wrong=store.get('bz-wrong')||[];S.pick=[2,0];S.luck=S.year=null;chart();go('day-now')}});
+FPM.day=DAY;
+function route(){const h=location.hash.slice(1)||'day-now',[mk0,vid]=h.split('-'),M=FPM[mk0],fv=M&&(M.views.find(x=>x.id===vid)||M.views[0]);
  const mod=fv?mk0:'bz',v=fv?mk0+'-'+fv.id:BZ.some(x=>x[0]===h)?h:'chart',ch=S.view&&S.view!==v;S.view=v;
  for(const[x]of BZ)$('v-'+x).hidden=x!==v;$('v-fp').hidden=!fv;
  $('lead').textContent=LEAD[mod];
  const cur=(e,on)=>on?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current');
- ['bz','face','palm'].forEach((m,n)=>cur($('mods').children[n],m===mod));
+ ['day','bz','face','palm'].forEach((m,n)=>cur($('mods').children[n],m===mod));
  $('views').innerHTML=(fv?M.views.map(x=>[mk0+'-'+x.id,x.t]):BZ).map(x=>`<a href="#${x[0]}">${x[1]}</a>`).join('');
  for(const e of $('views').children)cur(e,e.hash==='#'+v);
- if(fv&&(ch||!$('v-fp').firstChild)){$('v-fp').innerHTML='';fv.mount($('v-fp'),api)}
+ if(fv&&(ch||!$('v-fp').firstChild)){const f=$('v-fp');f.innerHTML=f.className='';f.onclick=f.oninput=null;fv.mount($('v-fp'),api)}
  if(v==='learn')lesson();if(v==='cases')kase();if(ch)scrollTo(0,0)}
 addEventListener('hashchange',route);
 const hot=window.claude?.hot;
